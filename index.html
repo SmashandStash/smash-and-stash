@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smash &amp; Stash: Village Battle</title>
-<meta name="claude:search" content="Site do jogo de celular Smash &amp; Stash: Village Battle, uma batalha de vilas 5 contra 5 para Android. Mostra como se joga, os heróis, imagens do jogo e como participar do teste beta. Visual colorido com ilha flutuante, céu azul, dourado e madeira.">
+<meta name="claude:search" content="Site do jogo de celular Smash &amp; Stash: Village Battle, uma batalha de vilas 5 contra 5 para Android. Tem um seletor com os nove heróis em 3D, vídeos de cada habilidade em ação num boneco de treino, imagens do jogo e como participar do teste beta. Visual colorido com ilha flutuante, céu azul, dourado e madeira.">
 <meta name="description" content="Batalha de vilas 5 contra 5 para Android. Corte árvores, quebre pedras, construa e derrube a prefeitura inimiga.">
 <meta property="og:title" content="Smash &amp; Stash: Village Battle">
 <meta property="og:description" content="Batalha de vilas 5 contra 5 para Android. Participe do beta.">
@@ -21,6 +21,7 @@
 .logo{width:min(430px,82vw);filter:drop-shadow(0 8px 0 #0d1b4540)}
 .abertura .letreiro{font-size:clamp(23px,6.2vw,34px);margin:8px 0 16px;line-height:1.1;font-family:Lilita,"Arial Black",sans-serif}
 .abertura .botao{z-index:2}
+.selo-topo{width:min(190px,42vw);margin:-14px 0 12px;filter:drop-shadow(0 5px 0 #0d1b4540)}
 .cena{margin:auto calc(50% - 50vw) 0;width:100vw;margin-bottom:-9vw;display:flex;justify-content:center;pointer-events:none}
 .cena img{width:min(1500px,118vw);max-width:none;height:auto;flex:none}
 @media(max-width:760px){.abertura{min-height:0}.abertura .ceu{background-size:auto 105%;background-position:46% 0}.cena{margin-top:-6px;margin-bottom:-11vw}.cena img{width:112vw}}
@@ -28,8 +29,8 @@
 </style>
 <header class="abertura">
   <div class="ceu"></div>
-  <h1><img class="logo" src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash: Village Battle"></h1>
-  <p class="letreiro">Batalha de vilas, 5 contra 5</p>
+  <h1><img class="logo" src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"></h1>
+  <img class="selo-topo" src="selo.webp" width="600" height="389" alt="Village Battle">
   <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
   <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp" width="1080" height="900"><img src="cena-larga.webp" width="1900" height="760" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Otto com sua caneca, Sombra, Grizzly, Quill, Jack, Eva, Arthur, Félix e Íris"></picture>
 </header>
@@ -39,11 +40,11 @@
 .jogar .intro{max-width:620px;margin:18px auto 34px;text-align:center;font-size:19px}
 .passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .passos li{padding:22px 18px 28px;text-align:center}
-.passos img{width:104px;height:104px;margin:0 auto 14px;border:4px solid var(--tinta);border-radius:22px;box-shadow:0 0 0 3px var(--ouro),0 5px 0 3px var(--tinta)}
+.passos img{width:104px;height:104px;margin:0 auto 14px}
 .passos h3{font-size:25px;text-shadow:0 3px 0 #3d1a07;margin-bottom:8px}
 .passos p{text-shadow:0 1px 0 #3d1a07;font-weight:700}
 @media(max-width:960px){.passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.passos{grid-template-columns:1fr;gap:18px}.passos li{display:grid;grid-template-columns:76px 1fr;column-gap:14px;text-align:left;align-items:center;padding:16px 16px 22px}.passos img{width:72px;height:72px;margin:0;grid-row:1/3;border-radius:18px}.passos h3{align-self:end;margin-bottom:4px}.passos p{align-self:start}}
+@media(max-width:560px){.passos{grid-template-columns:1fr;gap:18px}.passos li{display:grid;grid-template-columns:76px 1fr;column-gap:14px;text-align:left;align-items:center;padding:16px 16px 22px}.passos img{width:72px;height:72px;margin:0;grid-row:1/3}.passos h3{align-self:end;margin-bottom:4px}.passos p{align-self:start}}
 </style>
 <div class="nuvens" style="--cor:#f4faff"></div>
 <main>
@@ -61,41 +62,50 @@
 </section>
 
 <style>
-.herois{background:linear-gradient(#ffb9a6,#ffb9a600 170px),#ff9d8a url(fundo-tarde.webp) 50% 0/auto 1100px;padding:54px 0 110px;position:relative}
-.herois::before{content:"";position:absolute;inset:900px 0 0;background:linear-gradient(#5a2f7a00,#4a2a78 200px)}
-.herois>*{position:relative}
-.cartas{list-style:none;margin:34px auto 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-.carta{border:4px solid var(--tinta);border-radius:26px;overflow:hidden;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 4px var(--ouro),0 7px 0 var(--tinta);color:#fff;display:flex;flex-direction:column}
-.palco{position:relative;margin:4px 4px 0;border-radius:18px 18px 0 0;overflow:hidden;border-bottom:4px solid var(--tinta);background:radial-gradient(circle at 50% 45%,#ffffff70,#fff0 58%),repeating-conic-gradient(from 0deg at 50% 52%,#ffffff24 0 12deg,#fff0 12deg 24deg),var(--c)}
-.palco::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(#0d1b4500,#0d1b4545)}
-.palco img{position:relative;width:100%;display:block;margin-bottom:-2%}
-.ficha{padding:14px 20px 24px;text-align:center;flex:1;display:flex;flex-direction:column}
-.ficha h3{font-size:34px;text-shadow:0 3px 0 var(--tinta),0 0 3px var(--tinta)}
-.papel{font-weight:800;color:#ffe06a;margin-bottom:4px}
-.poderes{list-style:none;margin:auto 0 0;padding:16px 0 0;display:flex;justify-content:center;gap:10px}
-.poderes li{flex:0 1 96px;font-size:14px;line-height:1.2;font-weight:800}
-.poderes img{width:66px;height:66px;margin:0 auto 8px;border:3px solid var(--tinta);border-radius:16px;box-shadow:0 0 0 2px var(--ouro),0 3px 0 2px var(--tinta)}
-@media(max-width:960px){.cartas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.herois{padding-bottom:96px}.cartas{width:auto;margin-inline:calc(50% - 50vw);display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 9vw 16px;scrollbar-width:none}.cartas::-webkit-scrollbar{display:none}.carta{flex:none;width:82vw;max-width:360px;scroll-snap-align:center}}
-.arraste{display:none;color:#fff;font-weight:800;text-align:center;margin-top:12px;text-shadow:0 2px 0 var(--tinta),0 0 4px var(--tinta)}
-@media(max-width:700px){.arraste{display:block}}
+.herois{background:linear-gradient(#ffb9a6,#ffb9a600 170px),#ff9d8a url(fundo-tarde.webp) 50% 0/cover;padding:54px 0 110px;position:relative}
+.rostos{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;margin:30px 0 22px}
+.rosto{position:relative;padding:0;border:4px solid var(--tinta);border-radius:20px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 35%,#ffffff80,#fff0 62%),var(--c);box-shadow:0 5px 0 var(--tinta);transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.rosto img{width:100%;display:block}
+.rosto span{position:absolute;inset:auto 0 0;padding:12px 0 4px;color:#fff;font:400 clamp(14px,1.5vw,18px)/1.1 Lilita,"Arial Black",sans-serif;text-shadow:0 2px 0 var(--tinta),0 0 3px var(--tinta);background:linear-gradient(#0d1b4500,#0d1b45cc)}
+.rosto[aria-pressed=true]{transform:translateY(-6px);border-color:var(--ouro);box-shadow:0 0 0 3px var(--tinta),0 10px 0 var(--tinta)}
+.arena{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);border:4px solid var(--tinta);border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 5px var(--ouro),0 8px 0 var(--tinta)}
+.tela{position:relative;margin:5px 0 5px 5px;aspect-ratio:6/5;border-radius:20px 0 0 20px;overflow:hidden;background:#7fc4f5 center/cover;border-right:4px solid var(--tinta)}
+.tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.tela video.on{opacity:1}
+.tela .faixa{position:absolute;inset:-10% -60%;transform:translateX(-130%) skewX(-18deg);background:linear-gradient(90deg,#0d1b45 0 6%,var(--ouro) 6% 14%,var(--c,#2460e6) 14% 86%,var(--ouro) 86% 94%,#0d1b45 94%);pointer-events:none}
+.troca .faixa{animation:faixa .62s cubic-bezier(.6,0,.35,1)}
+@keyframes faixa{to{transform:translateX(130%) skewX(-18deg)}}
+.ver{position:absolute;left:14px;bottom:14px;padding:5px 14px 7px;border:3px solid var(--tinta);border-radius:12px;background:var(--ouro);color:var(--tinta);font:400 19px/1.15 Lilita,"Arial Black",sans-serif;box-shadow:0 3px 0 var(--tinta)}
+.ver:empty{display:none}
+.info{padding:26px 28px 28px;display:flex;flex-direction:column}
+.info h3{font-size:clamp(38px,4.6vw,54px);text-shadow:0 4px 0 var(--tinta),0 0 4px var(--tinta)}
+.info .papel{font-weight:800;color:#ffe06a;font-size:19px;margin:2px 0 6px}
+.info .resumo-h{font-weight:600}
+.botoes{display:flex;gap:12px;margin:18px 0 14px}
+.hab{flex:0 1 84px;padding:0;border:0;background:none;cursor:pointer;border-radius:22%;transition:transform .1s;-webkit-tap-highlight-color:transparent}
+.hab img{width:100%;display:block;border-radius:22%}
+.hab[aria-pressed=true]{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 4px var(--ouro),0 0 22px #ffe06a}
+.fala{background:#0d1b4570;border-radius:18px;padding:14px 18px 16px;min-height:112px}
+.fala h4{margin:0 0 4px;font:400 24px/1.15 Lilita,"Arial Black",sans-serif;text-shadow:0 2px 0 var(--tinta)}
+.fala h4 span{display:inline-block;vertical-align:3px;margin-left:6px;padding:2px 9px 3px;border-radius:8px;background:var(--ouro);color:var(--tinta);font:800 13px/1.2 Nunito,sans-serif;text-shadow:none}
+.semjs{background:var(--nuvem);border-radius:20px;padding:20px;color:var(--tinta)}
+@media(max-width:860px){.arena{grid-template-columns:1fr}.tela{margin:5px 5px 0;border-radius:20px 20px 0 0;border-right:0;border-bottom:4px solid var(--tinta)}.info{padding:16px 18px 22px}.rostos{grid-template-columns:repeat(9,74px);overflow-x:auto;justify-content:start;margin:16px calc(50% - 50vw) 8px;padding:10px 16px 14px;gap:10px;scrollbar-width:none;scroll-snap-type:x proximity}.rostos::-webkit-scrollbar{display:none}.rosto{scroll-snap-align:center;border-radius:16px}.info .topo-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.info .papel{margin:0}.botoes{margin:14px 0 12px}.hab{flex:1 1 0;max-width:84px}.fala{min-height:124px}}
 </style>
 <div class="nuvens" style="--cor:#ffb9a6"></div>
 <section class="herois" id="herois">
  <div class="miolo">
   <h2 class="letreiro">Escolha seu herói</h2>
-  <p class="arraste">Arraste para o lado e conheça os nove</p>
-  <ul class="cartas" tabindex="0" aria-label="Heróis">
-   <li class="carta" style="--c:#37a51f"><div class="palco"><img src="h-aldeao.webp" width="520" height="560" loading="lazy" alt="Jack"></div><div class="ficha"><h3>Jack</h3><p class="papel">Lenhador inicial</p><p>Corta árvore e quebra pedra 3 vezes mais rápido.</p><ul class="poderes"><li><img src="i-aldeao-atk.webp" width="176" height="176" loading="lazy" alt="">Mão na Massa</li></ul></div></li>
-   <li class="carta" style="--c:#e08a1e"><div class="palco"><img src="h-bento.webp" width="520" height="560" loading="lazy" alt="Otto"></div><div class="ficha"><h3>Otto</h3><p class="papel">Transporte</p><p>Carrega muito e protege os carrinhos.</p><ul class="poderes"><li><img src="i-bento-s0.webp" width="176" height="176" loading="lazy" alt="">Muro de Barris</li><li><img src="i-bento-s1.webp" width="176" height="176" loading="lazy" alt="">Cobertura</li><li><img src="i-bento-s2.webp" width="176" height="176" loading="lazy" alt="">Peguei!</li></ul></div></li>
-   <li class="carta" style="--c:#c23b2c"><div class="palco"><img src="h-urso.webp" width="520" height="560" loading="lazy" alt="Grizzly"></div><div class="ficha"><h3>Grizzly</h3><p class="papel">Corpo a corpo</p><p>Berserker de machado: quanto menos vida, mais dano.</p><ul class="poderes"><li><img src="i-urso-s0.webp" width="176" height="176" loading="lazy" alt="">Salto Berserker</li><li><img src="i-urso-s1.webp" width="176" height="176" loading="lazy" alt="">Rajada de Machado</li><li><img src="i-urso-s2.webp" width="176" height="176" loading="lazy" alt="">Fúria Sangrenta</li></ul></div></li>
-   <li class="carta" style="--c:#1f9e8d"><div class="palco"><img src="h-arqueira.webp" width="520" height="560" loading="lazy" alt="Quill"></div><div class="ficha"><h3>Quill</h3><p class="papel">Arqueira</p><p>Ataca de longe e marca quem está fraco.</p><ul class="poderes"><li><img src="i-arqueira-s0.webp" width="176" height="176" loading="lazy" alt="">Flecha Envenenada</li><li><img src="i-arqueira-s1.webp" width="176" height="176" loading="lazy" alt="">Pé Ligeiro</li><li><img src="i-arqueira-s2.webp" width="176" height="176" loading="lazy" alt="">Chuva de Flechas</li></ul></div></li>
-   <li class="carta" style="--c:#d6527c"><div class="palco"><img src="h-luma.webp" width="520" height="560" loading="lazy" alt="Eva"></div><div class="ficha"><h3>Eva</h3><p class="papel">Suporte e cura</p><p>Cura e protege o time inteiro.</p><ul class="poderes"><li><img src="i-luma-s0.webp" width="176" height="176" loading="lazy" alt="">Luz Curativa</li><li><img src="i-luma-s1.webp" width="176" height="176" loading="lazy" alt="">Escudo Sagrado</li><li><img src="i-luma-s2.webp" width="176" height="176" loading="lazy" alt="">Cura em Área</li></ul></div></li>
-   <li class="carta" style="--c:#2f6fe8"><div class="palco"><img src="h-rolando.webp" width="520" height="560" loading="lazy" alt="Arthur"></div><div class="ficha"><h3>Arthur</h3><p class="papel">Proteção</p><p>Cavaleiro tanque que segura a linha de frente.</p><ul class="poderes"><li><img src="i-rolando-s0.webp" width="176" height="176" loading="lazy" alt="">Investida Heroica</li><li><img src="i-rolando-s1.webp" width="176" height="176" loading="lazy" alt="">Grito de Guerra</li><li><img src="i-rolando-s2.webp" width="176" height="176" loading="lazy" alt="">Puxão Magnético</li></ul></div></li>
-   <li class="carta" style="--c:#7b57d6"><div class="palco"><img src="h-faisca.webp" width="520" height="560" loading="lazy" alt="Félix"></div><div class="ficha"><h3>Félix</h3><p class="papel">Engenharia</p><p>Bombas e torreta para defender a vila.</p><ul class="poderes"><li><img src="i-faisca-s0.webp" width="176" height="176" loading="lazy" alt="">Bomba</li><li><img src="i-faisca-s1.webp" width="176" height="176" loading="lazy" alt="">Torreta</li><li><img src="i-faisca-s2.webp" width="176" height="176" loading="lazy" alt="">Chuva de Bombas</li></ul></div></li>
-   <li class="carta" style="--c:#4b5b86"><div class="palco"><img src="h-sombra.webp" width="520" height="560" loading="lazy" alt="Sombra"></div><div class="ficha"><h3>Sombra</h3><p class="papel">Ninja</p><p>Rápido e furtivo: bate e desaparece.</p><ul class="poderes"><li><img src="i-sombra-s0.webp" width="176" height="176" loading="lazy" alt="">Passo Sombrio</li><li><img src="i-sombra-s1.webp" width="176" height="176" loading="lazy" alt="">Chuva de Shurikens</li><li><img src="i-sombra-s2.webp" width="176" height="176" loading="lazy" alt="">Manto das Sombras</li></ul></div></li>
-   <li class="carta" style="--c:#e0a21a"><div class="palco"><img src="h-maga.webp" width="520" height="560" loading="lazy" alt="Íris"></div><div class="ficha"><h3>Íris</h3><p class="papel">Maga</p><p>Magias de fogo e gelo.</p><ul class="poderes"><li><img src="i-maga-s0.webp" width="176" height="176" loading="lazy" alt="">Bola de Fogo</li><li><img src="i-maga-s1.webp" width="176" height="176" loading="lazy" alt="">Teleporte</li><li><img src="i-maga-s2.webp" width="176" height="176" loading="lazy" alt="">Nevasca</li></ul></div></li>
-  </ul>
+  <div class="rostos" role="group" aria-label="Heróis"><button type="button" class="rosto" data-k="aldeao" aria-pressed="true" style="--c:#37a51f"><img src="r-aldeao.webp" width="160" height="160" alt=""><span>Jack</span></button><button type="button" class="rosto" data-k="bento" aria-pressed="false" style="--c:#e08a1e"><img src="r-bento.webp" width="160" height="160" alt=""><span>Otto</span></button><button type="button" class="rosto" data-k="urso" aria-pressed="false" style="--c:#c23b2c"><img src="r-urso.webp" width="160" height="160" alt=""><span>Grizzly</span></button><button type="button" class="rosto" data-k="arqueira" aria-pressed="false" style="--c:#1f9e8d"><img src="r-arqueira.webp" width="160" height="160" alt=""><span>Quill</span></button><button type="button" class="rosto" data-k="luma" aria-pressed="false" style="--c:#d6527c"><img src="r-luma.webp" width="160" height="160" alt=""><span>Eva</span></button><button type="button" class="rosto" data-k="rolando" aria-pressed="false" style="--c:#2f6fe8"><img src="r-rolando.webp" width="160" height="160" alt=""><span>Arthur</span></button><button type="button" class="rosto" data-k="faisca" aria-pressed="false" style="--c:#7b57d6"><img src="r-faisca.webp" width="160" height="160" alt=""><span>Félix</span></button><button type="button" class="rosto" data-k="sombra" aria-pressed="false" style="--c:#4b5b86"><img src="r-sombra.webp" width="160" height="160" alt=""><span>Sombra</span></button><button type="button" class="rosto" data-k="maga" aria-pressed="false" style="--c:#e0a21a"><img src="r-maga.webp" width="160" height="160" alt=""><span>Íris</span></button></div>
+  <div class="arena" id="arena">
+   <div class="tela" id="tela" style="background-image:url(capa-aldeao.jpg)"><video muted playsinline preload="none" aria-hidden="true"></video><video muted playsinline preload="none" aria-hidden="true"></video><div class="faixa"></div><div class="ver" id="ver"></div></div>
+   <div class="info" aria-live="polite">
+    <div class="topo-h"><h3 id="hn">Jack</h3><p class="papel" id="hr">Lenhador inicial</p></div>
+    <p class="resumo-h" id="hd"></p>
+    <div class="botoes" id="habs" role="group" aria-label="Habilidades"></div>
+    <div class="fala"><h4 id="sn"></h4><p id="st"></p></div>
+   </div>
+  </div>
+  <noscript><div class="semjs"><h3>Jack: Lenhador inicial</h3><p>Todo mundo começa com ele. Junte 5 madeiras e 5 pedras no quartel para virar outro herói.</p><ul><li><b>Mão na Massa (passiva):</b> Corta árvore e quebra pedra 3 vezes mais rápido que os outros.</li><li><b>Picareta:</b> Bate em árvores, pedras e inimigos que chegarem perto.</li></ul><h3>Otto: Transporte</h3><p>Carrega muito e protege os carrinhos.</p><ul><li><b>Mãos Grandes (passiva):</b> Pega de longe os recursos do chão, tudo de uma vez.</li><li><b>Cobertura:</b> Levanta um escudo que reduz o dano.</li><li><b>Muro de Barris:</b> Ergue um muro que empurra e barra os inimigos. O time passa.</li><li><b>Peguei!:</b> Puxa um inimigo, atordoa e faz ele soltar o carrinho.</li></ul><h3>Grizzly: Corpo a corpo</h3><p>Berserker de machado: quanto menos vida, mais dano.</p><ul><li><b>Furioso (passiva):</b> Quanto menos vida tem, mais dano causa.</li><li><b>Salto Berserker:</b> Salta até o inimigo e causa dano em área.</li><li><b>Rajada de Machado:</b> Gira o machado e acerta todos em volta.</li><li><b>Fúria Sangrenta:</b> Causa mais dano e rouba vida por 6 segundos.</li></ul><h3>Quill: Arqueira</h3><p>Ataca de longe e marca quem está fraco.</p><ul><li><b>Marca do Caçador (passiva):</b> Inimigos lentos ou com pouca vida levam 30% a mais de dano dela.</li><li><b>Flecha Envenenada:</b> Deixa o inimigo lento e envenenado por 3 segundos.</li><li><b>Pé Ligeiro:</b> Por 5 segundos, corre mais e ataca com o dobro da velocidade.</li><li><b>Chuva de Flechas:</b> Faz chover flechas em uma área.</li></ul><h3>Eva: Suporte e cura</h3><p>Cura e protege o time inteiro.</p><ul><li><b>Bênção do Grupo (passiva):</b> Aliados perto dela recuperam vida aos poucos.</li><li><b>Luz Curativa:</b> Um raio de luz cura o aliado mais ferido.</li><li><b>Escudo Sagrado:</b> Cria um domo: quem está dentro leva metade do dano.</li><li><b>Cura em Área:</b> Abre um círculo que cura todos os aliados dentro dele.</li></ul><h3>Arthur: Proteção</h3><p>Cavaleiro tanque que segura a linha de frente.</p><ul><li><b>Raiva (passiva):</b> Com pouca vida, causa mais dano e recebe menos.</li><li><b>Investida Heroica:</b> Avança e atordoa quem estiver no caminho.</li><li><b>Grito de Guerra:</b> Aliados perto causam 25% a mais de dano.</li><li><b>Puxão Magnético:</b> Puxa os inimigos em volta e atordoa.</li></ul><h3>Félix: Engenharia</h3><p>Bombas e torreta para defender a vila.</p><ul><li><b>Recarga Rápida (passiva):</b> Suas habilidades recarregam 20% mais rápido.</li><li><b>Bomba:</b> Explode em área e destrói construções.</li><li><b>Torreta:</b> Atira sozinha nos inimigos por 10 segundos.</li><li><b>Chuva de Bombas:</b> Faz cair 6 bombas do céu em uma área.</li></ul><h3>Sombra: Ninja</h3><p>Rápido e furtivo: bate e desaparece.</p><ul><li><b>Golpe Duplo (passiva):</b> Todo terceiro golpe causa dano dobrado.</li><li><b>Passo Sombrio:</b> Avança rápido pelas sombras sem levar dano.</li><li><b>Chuva de Shurikens:</b> Shurikens giram em volta e acertam todos perto.</li><li><b>Manto das Sombras:</b> Fica invisível, e o próximo golpe causa dano dobrado.</li></ul><h3>Íris: Maga</h3><p>Magias de fogo e gelo.</p><ul><li><b>Mana Pura (passiva):</b> A cada 4 ataques, o próximo explode em área.</li><li><b>Bola de Fogo:</b> Lança uma bola de fogo que explode em área.</li><li><b>Nevasca:</b> Causa dano e deixa os inimigos lentos.</li><li><b>Teleporte:</b> Teleporta para a frente e solta uma explosão mágica.</li></ul></div></noscript>
  </div>
 </section>
 
@@ -135,7 +145,7 @@
   <h2 class="letreiro" style="margin-top:64px">Jogue do seu jeito</h2>
   <ul class="modos">
    <li><img src="modo-online.webp" width="640" height="640" loading="lazy" alt="Íris, Arthur e Quill na floresta"><h3>Contra bots</h3></li>
-   <li><img src="modo-amigos.webp" width="640" height="640" loading="lazy" alt="Quill, Eva e Íris na vila"><h3>Com amigos no Wi-Fi</h3></li>
+   <li><img src="modo-amigos.webp" width="760" height="760" loading="lazy" alt="Otto acenando com Arthur, Íris, Sombra e Quill em volta"><h3>Com amigos no Wi-Fi</h3></li>
    <li><img src="modo-treino.webp" width="640" height="640" loading="lazy" alt="Jack acertando um alvo com a picareta"><h3>Treino</h3></li>
    <li><img src="modo-tutorial.webp" width="640" height="640" loading="lazy" alt="Eva ensinando a Quill"><h3>Tutorial</h3></li>
   </ul>
@@ -145,7 +155,7 @@
 
 <style>
 .beta{background:linear-gradient(#16306f,#16306f00 170px),#0d1b45 url(fundo-noite.webp) 50% 35%/cover;padding:60px 0 84px;text-align:center}
-.beta .selo{width:min(290px,70vw);margin:0 auto 20px}
+.beta .selo{width:min(420px,82vw);margin:0 auto 20px}
 .beta .painel{width:min(680px,100%);margin:28px auto 0;padding:28px 24px 34px;border:4px solid var(--tinta);border-radius:24px;color:#fff;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 5px var(--ouro),0 6px 0 var(--tinta);font-size:18px;font-weight:700}
 .painel p+p{margin-top:12px}
 .painel .botao{margin:22px 0 8px}
@@ -154,7 +164,7 @@
 <div class="nuvens" style="--cor:#16306f"></div>
 <section class="beta" id="beta">
  <div class="miolo">
-  <img class="selo" src="selo.webp" width="600" height="389" loading="lazy" alt="Village Battle">
+  <img class="selo" src="logo.webp" width="1000" height="505" loading="lazy" alt="Smash &amp; Stash">
   <h2 class="letreiro">Jogue antes de todo mundo</h2>
   <div class="painel" id="beta-breve">
    <p>As vagas do teste fechado abrem em breve.</p>
@@ -188,6 +198,67 @@
   t.addEventListener("keydown", e => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); anda(e.key === "ArrowLeft" ? -1 : 1); }
   });
+}
+</script>
+<script>
+{
+  const H = [{"k": "aldeao", "n": "Jack", "r": "Lenhador inicial", "d": "Todo mundo começa com ele. Junte 5 madeiras e 5 pedras no quartel para virar outro herói.", "c": "#37a51f", "h": [{"k": "pas", "n": "Mão na Massa", "t": "Corta árvore e quebra pedra 3 vezes mais rápido que os outros."}, {"k": "atk", "n": "Picareta", "t": "Bate em árvores, pedras e inimigos que chegarem perto."}]}, {"k": "bento", "n": "Otto", "r": "Transporte", "d": "Carrega muito e protege os carrinhos.", "c": "#e08a1e", "h": [{"k": "pas", "n": "Mãos Grandes", "t": "Pega de longe os recursos do chão, tudo de uma vez."}, {"k": "cobertura", "n": "Cobertura", "t": "Levanta um escudo que reduz o dano."}, {"k": "s0", "n": "Muro de Barris", "t": "Ergue um muro que empurra e barra os inimigos. O time passa."}, {"k": "s2", "n": "Peguei!", "t": "Puxa um inimigo, atordoa e faz ele soltar o carrinho."}]}, {"k": "urso", "n": "Grizzly", "r": "Corpo a corpo", "d": "Berserker de machado: quanto menos vida, mais dano.", "c": "#c23b2c", "h": [{"k": "pas", "n": "Furioso", "t": "Quanto menos vida tem, mais dano causa."}, {"k": "s0", "n": "Salto Berserker", "t": "Salta até o inimigo e causa dano em área."}, {"k": "s1", "n": "Rajada de Machado", "t": "Gira o machado e acerta todos em volta."}, {"k": "s2", "n": "Fúria Sangrenta", "t": "Causa mais dano e rouba vida por 6 segundos."}]}, {"k": "arqueira", "n": "Quill", "r": "Arqueira", "d": "Ataca de longe e marca quem está fraco.", "c": "#1f9e8d", "h": [{"k": "pas", "n": "Marca do Caçador", "t": "Inimigos lentos ou com pouca vida levam 30% a mais de dano dela."}, {"k": "s0", "n": "Flecha Envenenada", "t": "Deixa o inimigo lento e envenenado por 3 segundos."}, {"k": "s1", "n": "Pé Ligeiro", "t": "Por 5 segundos, corre mais e ataca com o dobro da velocidade."}, {"k": "s2", "n": "Chuva de Flechas", "t": "Faz chover flechas em uma área."}]}, {"k": "luma", "n": "Eva", "r": "Suporte e cura", "d": "Cura e protege o time inteiro.", "c": "#d6527c", "h": [{"k": "pas", "n": "Bênção do Grupo", "t": "Aliados perto dela recuperam vida aos poucos."}, {"k": "s0", "n": "Luz Curativa", "t": "Um raio de luz cura o aliado mais ferido."}, {"k": "s1", "n": "Escudo Sagrado", "t": "Cria um domo: quem está dentro leva metade do dano."}, {"k": "s2", "n": "Cura em Área", "t": "Abre um círculo que cura todos os aliados dentro dele."}]}, {"k": "rolando", "n": "Arthur", "r": "Proteção", "d": "Cavaleiro tanque que segura a linha de frente.", "c": "#2f6fe8", "h": [{"k": "pas", "n": "Raiva", "t": "Com pouca vida, causa mais dano e recebe menos."}, {"k": "s0", "n": "Investida Heroica", "t": "Avança e atordoa quem estiver no caminho."}, {"k": "s1", "n": "Grito de Guerra", "t": "Aliados perto causam 25% a mais de dano."}, {"k": "s2", "n": "Puxão Magnético", "t": "Puxa os inimigos em volta e atordoa."}]}, {"k": "faisca", "n": "Félix", "r": "Engenharia", "d": "Bombas e torreta para defender a vila.", "c": "#7b57d6", "h": [{"k": "pas", "n": "Recarga Rápida", "t": "Suas habilidades recarregam 20% mais rápido."}, {"k": "s0", "n": "Bomba", "t": "Explode em área e destrói construções."}, {"k": "s1", "n": "Torreta", "t": "Atira sozinha nos inimigos por 10 segundos."}, {"k": "s2", "n": "Chuva de Bombas", "t": "Faz cair 6 bombas do céu em uma área."}]}, {"k": "sombra", "n": "Sombra", "r": "Ninja", "d": "Rápido e furtivo: bate e desaparece.", "c": "#4b5b86", "h": [{"k": "pas", "n": "Golpe Duplo", "t": "Todo terceiro golpe causa dano dobrado."}, {"k": "s0", "n": "Passo Sombrio", "t": "Avança rápido pelas sombras sem levar dano."}, {"k": "s1", "n": "Chuva de Shurikens", "t": "Shurikens giram em volta e acertam todos perto."}, {"k": "s2", "n": "Manto das Sombras", "t": "Fica invisível, e o próximo golpe causa dano dobrado."}]}, {"k": "maga", "n": "Íris", "r": "Maga", "d": "Magias de fogo e gelo.", "c": "#e0a21a", "h": [{"k": "pas", "n": "Mana Pura", "t": "A cada 4 ataques, o próximo explode em área."}, {"k": "s0", "n": "Bola de Fogo", "t": "Lança uma bola de fogo que explode em área."}, {"k": "s2", "n": "Nevasca", "t": "Causa dano e deixa os inimigos lentos."}, {"k": "s1", "n": "Teleporte", "t": "Teleporta para a frente e solta uma explosão mágica."}]}];
+  const $ = id => document.getElementById(id);
+  const arena = $("arena"), tela = $("tela"), vids = [...tela.querySelectorAll("video")];
+  const parado = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REPETE = 2.4; // depois da entrada, repete só o herói parado
+  let atual = 0, heroi = null, pedido = 0, visivel = false, pronto = false;
+
+  function toca(v) { if (visivel) v.play().catch(() => {}); }
+  // carrega no vídeo de trás e só troca quando já dá para mostrar
+  function mostra(arquivo, repete) {
+    const n = ++pedido, novo = vids[1 - atual], velho = vids[atual];
+    novo.loop = repete;
+    novo.oncanplay = () => {
+      if (n !== pedido) return;
+      novo.oncanplay = null;
+      novo.classList.add("on"); velho.classList.remove("on"); velho.pause();
+      atual = 1 - atual; toca(novo);
+    };
+    novo.onended = () => { novo.currentTime = REPETE; toca(novo); };
+    novo.src = arquivo; novo.load();
+  }
+  function texto(h) {
+    $("sn").textContent = h ? h.n : "Veja em ação";
+    if (h && h.k === "pas") { const b = document.createElement("span"); b.textContent = "Passiva"; $("sn").append(" ", b); }
+    $("st").textContent = h ? h.t : "Toque em um ícone acima para ver a habilidade funcionando.";
+    $("ver").textContent = h ? h.n : "";
+    document.querySelectorAll(".hab").forEach(b => b.setAttribute("aria-pressed", String(!!h && b.dataset.h === h.k)));
+  }
+  function escolhe(k, clique) {
+    heroi = H.find(x => x.k === k);
+    document.querySelectorAll(".rosto").forEach(b => {
+      const on = b.dataset.k === k; b.setAttribute("aria-pressed", String(on));
+      if (on && clique) b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.clientWidth / 2 + b.clientWidth / 2, behavior: parado ? "auto" : "smooth" });
+    });
+    tela.style.setProperty("--c", heroi.c);
+    $("hn").textContent = heroi.n; $("hr").textContent = heroi.r; $("hd").textContent = heroi.d;
+    $("habs").replaceChildren(...heroi.h.map(h => {
+      const b = document.createElement("button"), i = new Image(176, 176);
+      b.type = "button"; b.className = "hab"; b.dataset.h = h.k; i.src = "i-" + k + "-" + h.k + ".webp"; i.alt = h.n; b.append(i);
+      b.onclick = () => { texto(h); visivel = true; mostra("v-" + heroi.k + "-" + h.k + ".mp4", true); };
+      return b;
+    }));
+    texto(null);
+    if (clique && !parado) { arena.classList.remove("troca"); void arena.offsetWidth; arena.classList.add("troca"); }
+    const capa = () => { tela.style.backgroundImage = "url(capa-" + k + ".jpg)"; };
+    if (parado) { pedido++; vids.forEach(v => { v.pause(); v.classList.remove("on"); }); capa(); return; }
+    if (pronto) setTimeout(() => { if (heroi.k !== k) return; vids.forEach(v => v.classList.remove("on")); capa(); mostra("v-" + k + "-entra.mp4", false); }, clique ? 260 : 0);
+  }
+  document.querySelectorAll(".rosto").forEach(b => { b.onclick = () => escolhe(b.dataset.k, true); });
+  escolhe("aldeao", false);
+  // só baixa e toca os vídeos quando a parte dos heróis aparece na tela
+  new IntersectionObserver(([e]) => {
+    visivel = e.isIntersecting;
+    if (!visivel) { vids.forEach(v => v.pause()); return; }
+    if (!pronto) { pronto = true; if (!parado) mostra("v-" + heroi.k + "-entra.mp4", false); }
+    else if (vids[atual].src) toca(vids[atual]);
+  }, { threshold: .25 }).observe(arena);
 }
 </script>
 </body>
