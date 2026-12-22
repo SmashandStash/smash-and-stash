@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smash &amp; Stash: Village Battle</title>
+<meta name="claude:search" content="Site do jogo de celular Smash &amp; Stash: Village Battle, uma batalha de vilas 5 contra 5 para Android. Mostra como se joga, os heróis, imagens do jogo e como participar do teste beta. Visual colorido com ilha flutuante, céu azul, dourado e madeira.">
+<meta name="description" content="Batalha de vilas 5 contra 5 para Android. Corte árvores, quebre pedras, construa e derrube a prefeitura inimiga.">
+<meta property="og:title" content="Smash &amp; Stash: Village Battle">
+<meta property="og:description" content="Batalha de vilas 5 contra 5 para Android. Participe do beta.">
+<meta name="theme-color" content="#2f9cf0">
+<link rel="icon" href="icone.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<style>
+.abertura{position:relative;overflow:hidden;background:#1577e4;min-height:min(100svh,960px);display:flex;flex-direction:column;align-items:center;padding:16px 16px 0;text-align:center}
+.abertura .ceu{position:absolute;inset:0;background:url(fundo-dia.webp) 50% 0/cover}
+.abertura>*{position:relative}
+.logo{width:min(430px,82vw);filter:drop-shadow(0 8px 0 #0d1b4540)}
+.abertura .letreiro{font-size:clamp(23px,6.2vw,34px);margin:8px 0 16px;line-height:1.1;font-family:Lilita,"Arial Black",sans-serif}
+.abertura .botao{z-index:2}
+.cena{margin:auto calc(50% - 50vw) 0;width:100vw;margin-bottom:-9vw;display:flex;justify-content:center;pointer-events:none}
+.cena img{width:min(1500px,118vw);max-width:none;height:auto;flex:none}
+@media(max-width:760px){.abertura{min-height:0}.abertura .ceu{background-size:auto 105%;background-position:46% 0}.cena{margin-top:-6px;margin-bottom:-11vw}.cena img{width:112vw}}
+@media(min-width:761px){.cena{margin-top:clamp(-90px,-4vw,-20px);margin-bottom:-130px}}
+</style>
+<header class="abertura">
+  <div class="ceu"></div>
+  <h1><img class="logo" src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash: Village Battle"></h1>
+  <p class="letreiro">Batalha de vilas, 5 contra 5</p>
+  <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
+  <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp" width="1080" height="900"><img src="cena-larga.webp" width="1900" height="760" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Otto com sua caneca, Sombra, Grizzly, Quill, Jack, Eva, Arthur, Félix e Íris"></picture>
+</header>
+
+<style>
+.jogar{--cor:#f4faff;background:var(--nuvem);padding:44px 0 100px}
+.jogar .intro{max-width:620px;margin:18px auto 34px;text-align:center;font-size:19px}
+.passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.passos li{padding:22px 18px 28px;text-align:center}
+.passos img{width:104px;height:104px;margin:0 auto 14px;border:4px solid var(--tinta);border-radius:22px;box-shadow:0 0 0 3px var(--ouro),0 5px 0 3px var(--tinta)}
+.passos h3{font-size:25px;text-shadow:0 3px 0 #3d1a07;margin-bottom:8px}
+.passos p{text-shadow:0 1px 0 #3d1a07;font-weight:700}
+@media(max-width:960px){.passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.passos{grid-template-columns:1fr;gap:18px}.passos li{display:grid;grid-template-columns:76px 1fr;column-gap:14px;text-align:left;align-items:center;padding:16px 16px 22px}.passos img{width:72px;height:72px;margin:0;grid-row:1/3;border-radius:18px}.passos h3{align-self:end;margin-bottom:4px}.passos p{align-self:start}}
+</style>
+<div class="nuvens" style="--cor:#f4faff"></div>
+<main>
+<section class="jogar" id="como-jogar">
+ <div class="miolo">
+  <h2 class="letreiro">Como se joga</h2>
+  <p class="intro">Dois times de 5 jogadores, uma vila para cada lado. Vence quem destruir a prefeitura do time inimigo.</p>
+  <ol class="passos">
+   <li class="tabua"><img src="i-aldeao-atk.webp" width="176" height="176" alt=""><h3>Corte e quebre</h3><p>Derrube árvores e quebre pedras para juntar recursos.</p></li>
+   <li class="tabua"><img src="i-bento-pas.webp" width="176" height="176" alt=""><h3>Leve para a vila</h3><p>Carregue tudo de volta. O carrinho e o trator ajudam no transporte.</p></li>
+   <li class="tabua"><img src="i-faisca-s1.webp" width="176" height="176" alt=""><h3>Construa e recrute</h3><p>Use os recursos para construir, chamar soldados e trocar de herói.</p></li>
+   <li class="tabua"><img src="i-faisca-s0.webp" width="176" height="176" alt=""><h3>Derrube a prefeitura</h3><p>Invada a vila inimiga e destrua a prefeitura para vencer.</p></li>
+  </ol>
+ </div>
+</section>
+
+<style>
+.herois{background:linear-gradient(#ffb9a6,#ffb9a600 170px),#ff9d8a url(fundo-tarde.webp) 50% 0/auto 1100px;padding:54px 0 110px;position:relative}
+.herois::before{content:"";position:absolute;inset:900px 0 0;background:linear-gradient(#5a2f7a00,#4a2a78 200px)}
+.herois>*{position:relative}
+.cartas{list-style:none;margin:34px auto 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.carta{border:4px solid var(--tinta);border-radius:26px;overflow:hidden;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 4px var(--ouro),0 7px 0 var(--tinta);color:#fff;display:flex;flex-direction:column}
+.palco{position:relative;margin:4px 4px 0;border-radius:18px 18px 0 0;overflow:hidden;border-bottom:4px solid var(--tinta);background:radial-gradient(circle at 50% 45%,#ffffff70,#fff0 58%),repeating-conic-gradient(from 0deg at 50% 52%,#ffffff24 0 12deg,#fff0 12deg 24deg),var(--c)}
+.palco::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(#0d1b4500,#0d1b4545)}
+.palco img{position:relative;width:100%;display:block;margin-bottom:-2%}
+.ficha{padding:14px 20px 24px;text-align:center;flex:1;display:flex;flex-direction:column}
+.ficha h3{font-size:34px;text-shadow:0 3px 0 var(--tinta),0 0 3px var(--tinta)}
+.papel{font-weight:800;color:#ffe06a;margin-bottom:4px}
+.poderes{list-style:none;margin:auto 0 0;padding:16px 0 0;display:flex;justify-content:center;gap:10px}
+.poderes li{flex:0 1 96px;font-size:14px;line-height:1.2;font-weight:800}
+.poderes img{width:66px;height:66px;margin:0 auto 8px;border:3px solid var(--tinta);border-radius:16px;box-shadow:0 0 0 2px var(--ouro),0 3px 0 2px var(--tinta)}
+@media(max-width:960px){.cartas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.herois{padding-bottom:96px}.cartas{width:auto;margin-inline:calc(50% - 50vw);display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 9vw 16px;scrollbar-width:none}.cartas::-webkit-scrollbar{display:none}.carta{flex:none;width:82vw;max-width:360px;scroll-snap-align:center}}
+.arraste{display:none;color:#fff;font-weight:800;text-align:center;margin-top:12px;text-shadow:0 2px 0 var(--tinta),0 0 4px var(--tinta)}
+@media(max-width:700px){.arraste{display:block}}
+</style>
+<div class="nuvens" style="--cor:#ffb9a6"></div>
+<section class="herois" id="herois">
+ <div class="miolo">
+  <h2 class="letreiro">Escolha seu herói</h2>
+  <p class="arraste">Arraste para o lado e conheça os nove</p>
+  <ul class="cartas" tabindex="0" aria-label="Heróis">
+   <li class="carta" style="--c:#37a51f"><div class="palco"><img src="h-aldeao.webp" width="520" height="560" loading="lazy" alt="Jack"></div><div class="ficha"><h3>Jack</h3><p class="papel">Lenhador inicial</p><p>Corta árvore e quebra pedra 3 vezes mais rápido.</p><ul class="poderes"><li><img src="i-aldeao-atk.webp" width="176" height="176" loading="lazy" alt="">Mão na Massa</li></ul></div></li>
+   <li class="carta" style="--c:#e08a1e"><div class="palco"><img src="h-bento.webp" width="520" height="560" loading="lazy" alt="Otto"></div><div class="ficha"><h3>Otto</h3><p class="papel">Transporte</p><p>Carrega muito e protege os carrinhos.</p><ul class="poderes"><li><img src="i-bento-s0.webp" width="176" height="176" loading="lazy" alt="">Muro de Barris</li><li><img src="i-bento-s1.webp" width="176" height="176" loading="lazy" alt="">Cobertura</li><li><img src="i-bento-s2.webp" width="176" height="176" loading="lazy" alt="">Peguei!</li></ul></div></li>
+   <li class="carta" style="--c:#c23b2c"><div class="palco"><img src="h-urso.webp" width="520" height="560" loading="lazy" alt="Grizzly"></div><div class="ficha"><h3>Grizzly</h3><p class="papel">Corpo a corpo</p><p>Berserker de machado: quanto menos vida, mais dano.</p><ul class="poderes"><li><img src="i-urso-s0.webp" width="176" height="176" loading="lazy" alt="">Salto Berserker</li><li><img src="i-urso-s1.webp" width="176" height="176" loading="lazy" alt="">Rajada de Machado</li><li><img src="i-urso-s2.webp" width="176" height="176" loading="lazy" alt="">Fúria Sangrenta</li></ul></div></li>
+   <li class="carta" style="--c:#1f9e8d"><div class="palco"><img src="h-arqueira.webp" width="520" height="560" loading="lazy" alt="Quill"></div><div class="ficha"><h3>Quill</h3><p class="papel">Arqueira</p><p>Ataca de longe e marca quem está fraco.</p><ul class="poderes"><li><img src="i-arqueira-s0.webp" width="176" height="176" loading="lazy" alt="">Flecha Envenenada</li><li><img src="i-arqueira-s1.webp" width="176" height="176" loading="lazy" alt="">Pé Ligeiro</li><li><img src="i-arqueira-s2.webp" width="176" height="176" loading="lazy" alt="">Chuva de Flechas</li></ul></div></li>
+   <li class="carta" style="--c:#d6527c"><div class="palco"><img src="h-luma.webp" width="520" height="560" loading="lazy" alt="Eva"></div><div class="ficha"><h3>Eva</h3><p class="papel">Suporte e cura</p><p>Cura e protege o time inteiro.</p><ul class="poderes"><li><img src="i-luma-s0.webp" width="176" height="176" loading="lazy" alt="">Luz Curativa</li><li><img src="i-luma-s1.webp" width="176" height="176" loading="lazy" alt="">Escudo Sagrado</li><li><img src="i-luma-s2.webp" width="176" height="176" loading="lazy" alt="">Cura em Área</li></ul></div></li>
+   <li class="carta" style="--c:#2f6fe8"><div class="palco"><img src="h-rolando.webp" width="520" height="560" loading="lazy" alt="Arthur"></div><div class="ficha"><h3>Arthur</h3><p class="papel">Proteção</p><p>Cavaleiro tanque que segura a linha de frente.</p><ul class="poderes"><li><img src="i-rolando-s0.webp" width="176" height="176" loading="lazy" alt="">Investida Heroica</li><li><img src="i-rolando-s1.webp" width="176" height="176" loading="lazy" alt="">Grito de Guerra</li><li><img src="i-rolando-s2.webp" width="176" height="176" loading="lazy" alt="">Puxão Magnético</li></ul></div></li>
+   <li class="carta" style="--c:#7b57d6"><div class="palco"><img src="h-faisca.webp" width="520" height="560" loading="lazy" alt="Félix"></div><div class="ficha"><h3>Félix</h3><p class="papel">Engenharia</p><p>Bombas e torreta para defender a vila.</p><ul class="poderes"><li><img src="i-faisca-s0.webp" width="176" height="176" loading="lazy" alt="">Bomba</li><li><img src="i-faisca-s1.webp" width="176" height="176" loading="lazy" alt="">Torreta</li><li><img src="i-faisca-s2.webp" width="176" height="176" loading="lazy" alt="">Chuva de Bombas</li></ul></div></li>
+   <li class="carta" style="--c:#4b5b86"><div class="palco"><img src="h-sombra.webp" width="520" height="560" loading="lazy" alt="Sombra"></div><div class="ficha"><h3>Sombra</h3><p class="papel">Ninja</p><p>Rápido e furtivo: bate e desaparece.</p><ul class="poderes"><li><img src="i-sombra-s0.webp" width="176" height="176" loading="lazy" alt="">Passo Sombrio</li><li><img src="i-sombra-s1.webp" width="176" height="176" loading="lazy" alt="">Chuva de Shurikens</li><li><img src="i-sombra-s2.webp" width="176" height="176" loading="lazy" alt="">Manto das Sombras</li></ul></div></li>
+   <li class="carta" style="--c:#e0a21a"><div class="palco"><img src="h-maga.webp" width="520" height="560" loading="lazy" alt="Íris"></div><div class="ficha"><h3>Íris</h3><p class="papel">Maga</p><p>Magias de fogo e gelo.</p><ul class="poderes"><li><img src="i-maga-s0.webp" width="176" height="176" loading="lazy" alt="">Bola de Fogo</li><li><img src="i-maga-s1.webp" width="176" height="176" loading="lazy" alt="">Teleporte</li><li><img src="i-maga-s2.webp" width="176" height="176" loading="lazy" alt="">Nevasca</li></ul></div></li>
+  </ul>
+ </div>
+</section>
+
+<style>
+.prints{background:linear-gradient(#f4faff,#bfe3ff);padding:44px 0 104px}
+.trilho{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px max(16px,calc(50vw - 580px)) 20px;scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.trilho figure{flex:none;width:min(84vw,720px);margin:0;scroll-snap-align:center}
+.trilho img{aspect-ratio:1100/520;object-fit:cover}
+.trilho figcaption{font-weight:800;text-align:center;margin-top:16px;font-size:18px}
+.setas{display:flex;justify-content:center;gap:16px;margin-top:8px}
+.setas .botao{min-height:56px;width:68px;padding:4px 0 10px}
+.setas svg{width:26px;height:26px}
+.modos{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.modos li{position:relative;border:4px solid var(--tinta);border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 4px var(--ouro),0 7px 0 var(--tinta);background:linear-gradient(#5c97ff 0 46%,var(--azul) 46%)}
+.modos img{width:calc(100% - 8px);margin:4px 4px 0;border-radius:15px 15px 0 0;border-bottom:4px solid var(--tinta)}
+.modos h3{color:#fff;text-align:center;font-size:clamp(18px,4.8vw,23px);padding:12px 8px 18px;text-shadow:0 3px 0 var(--tinta),0 0 3px var(--tinta)}
+.maquinas{margin-top:34px;padding:22px 24px 30px;text-align:center;font-size:18px;font-weight:700;text-shadow:0 1px 0 #3d1a07}
+.maquinas h3{font-size:28px;text-shadow:0 3px 0 #3d1a07;margin-bottom:8px}
+@media(max-width:860px){.modos{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+</style>
+<div class="nuvens" style="--cor:#f4faff"></div>
+<section class="prints" id="imagens">
+ <h2 class="letreiro">Veja o jogo por dentro</h2>
+ <div class="trilho" id="trilho" tabindex="0" role="region" aria-label="Imagens do jogo">
+  <figure><div class="moldura"><img src="print-vila-prefeitura.webp" width="1100" height="509" alt="Prefeitura azul no meio da vila, vista de cima"></div><figcaption>A prefeitura é o coração da sua vila</figcaption></figure>
+  <figure><div class="moldura"><img src="print-muralha-torres.webp" width="1000" height="460" loading="lazy" alt="Muralha com torres ao lado do rio e da ponte"></div><figcaption>Muralhas e torres seguram o ataque</figcaption></figure>
+  <figure><div class="moldura"><img src="print-mapa-rio-ponte.webp" width="1100" height="520" loading="lazy" alt="Duas pontes de madeira sobre o rio, com árvores e pedras em volta"></div><figcaption>As pontes ligam os dois lados do rio</figcaption></figure>
+  <figure><div class="moldura"><img src="print-base.webp" width="1100" height="520" loading="lazy" alt="Base com caminho de pedra e o contorno azul de uma construção"></div><figcaption>Cada construção tem seu lugar na base</figcaption></figure>
+  <figure><div class="moldura"><img src="print-rio.webp" width="800" height="720" loading="lazy" alt="Rio cercado de pedras e árvores"></div><figcaption>Pedras e árvores são seus recursos</figcaption></figure>
+ </div>
+ <div class="setas">
+  <button class="botao" id="antes" type="button" aria-label="Imagem anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4L7 12l9 8z" fill="#fff" stroke="#0d1b45" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  <button class="botao" id="depois" type="button" aria-label="Próxima imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l9 8-9 8z" fill="#fff" stroke="#0d1b45" stroke-width="2" stroke-linejoin="round"/></svg></button>
+ </div>
+ <div class="miolo">
+  <h2 class="letreiro" style="margin-top:64px">Jogue do seu jeito</h2>
+  <ul class="modos">
+   <li><img src="modo-online.webp" width="640" height="640" loading="lazy" alt="Íris, Arthur e Quill na floresta"><h3>Contra bots</h3></li>
+   <li><img src="modo-amigos.webp" width="640" height="640" loading="lazy" alt="Quill, Eva e Íris na vila"><h3>Com amigos no Wi-Fi</h3></li>
+   <li><img src="modo-treino.webp" width="640" height="640" loading="lazy" alt="Jack acertando um alvo com a picareta"><h3>Treino</h3></li>
+   <li><img src="modo-tutorial.webp" width="640" height="640" loading="lazy" alt="Eva ensinando a Quill"><h3>Tutorial</h3></li>
+  </ul>
+  <div class="tabua maquinas"><h3>Máquinas e defesas</h3><p>Carrinho, trator, lhama de madeira, robô, catapultas, torres e muralhas. As partidas online estão planejadas para o futuro.</p></div>
+ </div>
+</section>
+
+<style>
+.beta{background:linear-gradient(#16306f,#16306f00 170px),#0d1b45 url(fundo-noite.webp) 50% 35%/cover;padding:60px 0 84px;text-align:center}
+.beta .selo{width:min(290px,70vw);margin:0 auto 20px}
+.beta .painel{width:min(680px,100%);margin:28px auto 0;padding:28px 24px 34px;border:4px solid var(--tinta);border-radius:24px;color:#fff;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 5px var(--ouro),0 6px 0 var(--tinta);font-size:18px;font-weight:700}
+.painel p+p{margin-top:12px}
+.painel .botao{margin:22px 0 8px}
+.painel a:not(.botao){color:#ffe06a;overflow-wrap:anywhere}
+</style>
+<div class="nuvens" style="--cor:#16306f"></div>
+<section class="beta" id="beta">
+ <div class="miolo">
+  <img class="selo" src="selo.webp" width="600" height="389" loading="lazy" alt="Village Battle">
+  <h2 class="letreiro">Jogue antes de todo mundo</h2>
+  <div class="painel" id="beta-breve">
+   <p>As vagas do teste fechado abrem em breve.</p>
+   <p>Quer entrar na lista? Mande um <span style="white-space:nowrap">e-mail</span> com o endereço da conta Google que você usa na Play Store do seu celular Android.</p>
+   <a class="botao ouro" href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash">Pedir uma vaga</a>
+   <p><a href="mailto:Lucasbatistainacio1998@gmail.com">Lucasbatistainacio1998@gmail.com</a></p>
+  </div>
+  <div class="painel" id="beta-aberto" hidden>
+   <p>O teste fechado está aberto para Android. Entre com a mesma conta Google que foi cadastrada na lista de testadores.</p>
+   <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
+   <p>Ainda não está na lista? Peça sua vaga em <a href="mailto:Lucasbatistainacio1998@gmail.com">Lucasbatistainacio1998@gmail.com</a></p>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#imagens">Imagens</a><a href="privacidade.html">Política de Privacidade</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
+
+<script src="link-do-beta.js"></script>
+<script>
+{
+  const link = (window.LINK_DO_BETA || "").trim();
+  if (/^https:\/\//.test(link)) {
+    document.querySelectorAll("[data-beta]").forEach(a => { a.href = link; });
+    document.getElementById("beta-breve").hidden = true;
+    document.getElementById("beta-aberto").hidden = false;
+  }
+  const t = document.getElementById("trilho");
+  const anda = d => t.scrollBy({ left: d * (t.firstElementChild.offsetWidth + 20), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  document.getElementById("antes").onclick = () => anda(-1);
+  document.getElementById("depois").onclick = () => anda(1);
+  t.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); anda(e.key === "ArrowLeft" ? -1 : 1); }
+  });
+}
+</script>
+</body>
+</html>

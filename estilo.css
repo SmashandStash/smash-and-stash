@@ -1,0 +1,29 @@
+@font-face{font-family:Lilita;src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:light;--tinta:#0d1b45;--azul:#2460e6;--azul-esc:#123a9e;--ouro:#ffc928;--ouro-esc:#d97b06;--ceu:#2f9cf0;--nuvem:#f4faff;--madeira:#9a5426;--madeira-esc:#5d2c10}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--tinta);color:var(--tinta);font:600 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:Lilita,"Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+.miolo{width:min(1160px,100% - 32px);margin-inline:auto}
+/* letreiro: letra branca com contorno escuro e volume, como no jogo */
+.letreiro{color:#fff;word-spacing:.14em;font-size:clamp(34px,6.4vw,54px);text-align:center;text-shadow:-2px -2px 0 var(--tinta),2px -2px 0 var(--tinta),-2px 2px 0 var(--tinta),2px 2px 0 var(--tinta),0 3px 0 var(--tinta),0 -3px 0 var(--tinta),3px 0 0 var(--tinta),-3px 0 0 var(--tinta),0 6px 0 var(--tinta)}
+/* botões com volume */
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:10px 30px 14px;border:4px solid var(--tinta);border-radius:20px;font:400 clamp(21px,5.4vw,26px)/1.1 Lilita,"Arial Black",sans-serif;text-align:center;text-decoration:none;cursor:pointer;color:#fff;background:linear-gradient(#5c97ff 0 46%,var(--azul) 46%);box-shadow:inset 0 3px 0 #ffffff80,inset 0 -7px 0 var(--azul-esc),0 6px 0 var(--tinta);text-shadow:0 2px 0 var(--tinta),0 0 3px var(--tinta);transition:transform .08s,box-shadow .08s}
+.botao.ouro{color:var(--tinta);text-shadow:0 1px 0 #ffffff90;background:linear-gradient(#ffe06a 0 46%,var(--ouro) 46%);box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -7px 0 var(--ouro-esc),0 6px 0 var(--tinta)}
+.botao:hover{filter:brightness(1.07)}
+.botao:active{transform:translateY(5px);box-shadow:inset 0 3px 0 #ffffff80,inset 0 -4px 0 #0003,0 1px 0 var(--tinta)}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 10px var(--tinta)}
+/* tábuas de madeira */
+.tabua{background:repeating-linear-gradient(#0000 0 58px,#3d1a0724 58px 61px,#ffd9a814 61px 63px),repeating-linear-gradient(92deg,#ffffff0a 0 7px,#0000 7px 19px,#0000000d 19px 24px),linear-gradient(#b0662f,var(--madeira));border:4px solid var(--tinta);border-radius:18px;box-shadow:inset 0 3px 0 #ffd59a70,inset 0 -7px 0 var(--madeira-esc),0 6px 0 var(--tinta);color:#fff}
+/* moldura dourada */
+.moldura{padding:7px;border:4px solid var(--tinta);border-radius:24px;background:linear-gradient(#ffe57e,var(--ouro) 45%,var(--ouro-esc));box-shadow:0 6px 0 var(--tinta)}
+.moldura img{border:3px solid var(--tinta);border-radius:14px;width:100%}
+/* beirada de nuvens */
+.nuvens{height:46px;margin-top:-45px;position:relative;z-index:3;background:radial-gradient(circle at 50% 46px,var(--cor) 0 44px,#0000 45px) 0 0/96px 46px repeat-x,radial-gradient(circle at 50% 46px,var(--cor) 0 30px,#0000 31px) 48px 0/96px 46px repeat-x}
+footer{background:var(--tinta);color:#dfe9ff;padding:34px 0 40px;text-align:center;font-size:16px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-bottom:10px}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
