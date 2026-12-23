@@ -27,3 +27,8 @@ footer{background:var(--tinta);color:#dfe9ff;padding:34px 0 40px;text-align:cent
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-bottom:10px}
 footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){html:not(.anima){scroll-behavior:auto}html:not(.anima) *,html:not(.anima) *::before,html:not(.anima) *::after{animation:none!important;transition:none!important}}
+/* botão oficial de login do Google: fundo branco, borda cinza e G colorido */
+.google{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;padding:10px 20px;border:1px solid #747775;border-radius:999px;color:#1f1f1f;background:#fff;font:500 18px/1.2 "Google Sans",Roboto,Arial,sans-serif;cursor:pointer}
+.google:hover{background:#f2f6ff}.google img{flex:none;width:24px;height:24px}
+.google[hidden]{display:none}
+@media(max-width:420px){.google{gap:9px;padding-inline:12px;font-size:16px;white-space:nowrap}}

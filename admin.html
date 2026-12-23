@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administração: Smash &amp; Stash</title>
+<meta name="description" content="Área restrita.">
+<meta name="theme-color" content="#1583e6">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="icone.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+
+body{background:var(--nuvem)}
+.topo{background:linear-gradient(#0d1b4500,#0d1b4540),url(fundo-dia.webp) 50% 12%/cover;padding:16px 0 78px;text-align:center}
+.topo img{width:min(250px,60vw);margin:0 auto}
+.topo .letreiro{margin-top:14px;font-size:clamp(32px,7vw,52px)}
+.texto{width:min(780px,100% - 32px);margin:0 auto;padding:14px 0 60px;font-weight:500}
+.texto h2{font-size:27px;color:var(--azul-esc);margin:42px 0 10px}
+.texto p+p,.texto ul+p,.texto .resumo+p{margin-top:14px}
+.texto ul{margin:10px 0 0;padding-left:22px}.texto li{margin-top:7px}
+.texto a{color:#1848c4;overflow-wrap:anywhere}
+.resumo{margin:26px 0 24px;padding:22px 24px 28px;font-weight:700}
+.resumo h2{color:#fff;margin:0 0 6px;text-shadow:0 3px 0 #3d1a07}
+.permissoes{margin:16px 0 0;border:3px solid var(--tinta);border-radius:16px;overflow:hidden;background:#fff}
+.permissoes div{padding:14px 18px}.permissoes div+div{border-top:2px solid #cfdcf5}
+dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
+.texto h3{font-size:21px;color:var(--azul-esc);margin:24px 0 6px}
+.texto ol{margin:10px 0 0;padding-left:26px}.texto li{margin-top:7px}.texto ol+p{margin-top:14px}
+.voltar{margin-top:44px;text-align:center}
+.texto .voltar .botao{color:#fff}
+
+/* formulário no visual do site */
+.ficha{padding:26px 24px 30px;margin:26px 0;border:4px solid var(--tinta);border-radius:24px;color:#fff;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 5px var(--ouro),0 6px 0 var(--tinta);display:grid;gap:16px}
+.ficha label,.ficha fieldset{display:grid;gap:6px;font-weight:700;margin:0;padding:0;border:0}
+.ficha legend{margin-bottom:6px;padding:0}
+.ficha input[type=text],.ficha input[type=email],.ficha select,.ficha textarea{width:100%;min-height:50px;padding:10px 14px;border:3px solid var(--tinta);border-radius:14px;color:var(--tinta);background:#fff;font:700 18px/1.35 Nunito,sans-serif}
+.ficha textarea{min-height:140px;resize:vertical}
+.ficha input[readonly]{background:#dfe8ff}
+.ficha .escolhas{display:flex;flex-wrap:wrap;gap:8px}
+.ficha .escolhas label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:12px;background:#0d1b4570;cursor:pointer}
+.ficha .escolhas input{width:20px;height:20px;accent-color:var(--ouro)}
+.ficha .botao{width:100%}
+.ficha .ajuda{font-size:15px;font-weight:600;color:#cfdcff}
+.ficha .erro{padding:10px 14px;border-radius:12px;background:#8e1f1f;font-weight:700}
+.ficha [hidden],.ficha[hidden],section[hidden]{display:none}
+.aviso{padding:12px 16px;border-radius:14px;font-weight:800;color:#fff;border:3px solid var(--tinta)}
+.aviso.enviando{background:#2b68ee}.aviso.ok{background:#1d8a46}.aviso.erro{background:#8e1f1f}.aviso.info{background:#0d1b4590}
+.ficha a{color:#ffe06a}
+.selo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:#0d1b4570;font-weight:700}
+.selo .botao{width:auto;min-height:48px;padding:6px 18px 10px;font-size:19px}
+.linha{display:flex;gap:10px;align-items:stretch}.linha input{flex:1}
+.linha .botao{width:auto;min-height:50px;padding:6px 18px 10px;font-size:19px}
+.ficha .botao:disabled{filter:grayscale(.6) brightness(.85);cursor:wait}
+#ts{min-height:68px}
+@media(max-width:420px){.linha{flex-direction:column}.ficha{padding:22px 16px 26px}}
+
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.abas button{min-height:46px;padding:6px 14px 9px;font-size:18px;width:auto}
+.abas button[aria-pressed=true]{background:linear-gradient(#ffe06a 0 46%,var(--ouro) 46%);color:var(--tinta);text-shadow:none;box-shadow:inset 0 -6px 0 var(--ouro-esc),0 5px 0 var(--tinta)}
+.item{background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:14px 16px;margin:12px 0;display:grid;gap:6px;color:var(--tinta)}
+.item.novo{box-shadow:inset 6px 0 0 var(--ouro)}
+.item .cab{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:800}
+.item .tx{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef4ff;border-radius:12px;padding:10px 12px;font-weight:600}
+.item .meta{font-size:14px;color:#3a4f8a}
+.item .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.item .acoes .botao{min-height:42px;padding:4px 14px 8px;font-size:17px;width:auto;border-width:3px;border-radius:14px}
+.tag{display:inline-block;padding:1px 10px;border-radius:999px;background:#dfe8ff;font-size:14px}
+.tag.v{background:#c9f5d6}.tag.n{background:#ffe0e0}
+.texto .item .acoes a.botao{color:#fff}
+.vazio{padding:16px;text-align:center;font-weight:800;color:var(--azul-esc)}
+</style>
+</head>
+<body>
+<header class="topo">
+ <a href="index.html" style="display:inline-block"><img src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash, voltar à página inicial"></a>
+ <h1 class="letreiro">Administração</h1>
+</header>
+<div class="nuvens" style="--cor:#f4faff"></div>
+<main class="texto" style="width:min(980px,100% - 24px)">
+ <div class="ficha" id="porta">
+  <p>Área restrita da equipe. Entre com a conta Google de administração.</p>
+  <button class="google" type="button" id="entrar"><img src="google.png" width="24" height="24" alt=""><span>Fazer login com o Google</span></button>
+  <p class="aviso" id="avisoPorta" role="status" aria-live="polite" hidden></p>
+ </div>
+ <section id="painel" hidden>
+  <div class="selo" style="color:#fff;background:var(--azul-esc)"><span>Conectado como <b id="quem"></b></span><button class="botao" type="button" id="sair">Sair</button><button class="botao" type="button" id="recarregar">Atualizar</button></div>
+  <nav class="abas" aria-label="Seções">
+   <button class="botao" data-aba="den" aria-pressed="true">Denúncias do site</button>
+   <button class="botao" data-aba="jogo" aria-pressed="false">Denúncias do jogo</button>
+   <button class="botao" data-aba="sac" aria-pressed="false">Fale conosco</button>
+   <button class="botao" data-aba="ban" aria-pressed="false">Banidos</button>
+   <button class="botao" data-aba="banir" aria-pressed="false">Banir por ID</button>
+   <button class="botao" data-aba="log" aria-pressed="false">Registro</button>
+  </nav>
+  <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
+  <div id="lista"></div>
+ </section>
+</main>
+<footer><div class="miolo"><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

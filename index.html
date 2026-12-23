@@ -55,12 +55,16 @@ html{scroll-padding-top:84px}
 .barra.cheia .marca{opacity:1;visibility:visible;transform:none}
 .barra nav{display:flex;gap:2px}
 .barra nav a{display:flex;align-items:center;min-height:44px;padding:4px 13px;border-radius:12px;color:#fff;font:400 19px/1.1 Lilita,"Arial Black",sans-serif;text-decoration:none;text-shadow:0 2px 0 var(--tinta),0 0 4px var(--tinta),0 0 4px var(--tinta)}
+.barra nav button{display:flex;align-items:center;min-height:44px;margin-left:4px;padding:4px 14px;border:2px solid #ffffff90;border-radius:12px;color:#fff;background:#0d1b4550;cursor:pointer;font:400 19px/1.1 Lilita,"Arial Black",sans-serif;text-shadow:0 2px 0 var(--tinta)}
+.barra nav button:hover{background:#0d1b4590;color:#ffe06a}
 .barra nav a:hover,.barra nav a[aria-current]{background:#0d1b4570;color:#ffe06a}
 .barra .botao{min-height:46px;margin-left:8px;padding:4px 16px 8px;border-width:3px;border-radius:14px;font-size:18px}
 .barra .abre{display:none;width:48px;height:46px;border:3px solid var(--tinta);border-radius:14px;background:var(--azul);cursor:pointer;padding:0}
 .barra .abre svg{display:block;margin:auto;width:26px;height:26px}
 .abertura{padding-top:26px}
 @media(min-width:1061px){.abertura{padding-top:74px}.abertura .logo{width:min(400px,46svh)}}
+.barra nav a,.barra nav button,.barra .botao{white-space:nowrap}
+@media(min-width:1061px) and (max-width:1200px){.barra nav a{padding:4px 8px;font-size:17px}.barra nav button{padding:4px 10px;font-size:17px}.barra .botao{padding-inline:12px;font-size:17px}}
 @media(max-width:1060px){
 .barra .dentro{height:62px}
 .barra .abre{display:block;order:3}
@@ -68,12 +72,13 @@ html{scroll-padding-top:84px}
 .barra.cheia .botao{visibility:visible}
 .barra nav{position:absolute;top:100%;left:12px;right:12px;flex-direction:column;padding:10px;border:4px solid var(--tinta);border-radius:20px;background:#14347f;box-shadow:inset 0 0 0 4px var(--ouro),0 6px 0 var(--tinta);opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .2s,transform .2s,visibility .2s;margin-top:12px}
 .barra.aberta nav{opacity:1;visibility:visible;transform:none}
-.barra nav a{min-height:50px;font-size:22px}
+.barra nav a,.barra nav button{min-height:50px;font-size:22px}
+.barra nav button{margin:6px 0 0;padding:4px 13px}
 }
 </style>
 <div class="barra" id="barra"><div class="dentro">
  <a class="marca" href="#topo" aria-label="Voltar ao topo"><img src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"></a>
- <nav id="menu" aria-label="Menu"><a href="#video">Vídeo</a><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#duvidas">Dúvidas</a></nav>
+ <nav id="menu" aria-label="Menu"><a href="#video">Vídeo</a><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#duvidas">Dúvidas</a><button type="button" id="conta-abre">Entrar</button></nav>
  <a class="botao ouro" data-beta href="#beta">Jogar o beta</a>
  <button class="abre" id="abre" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>
 </div></div>
@@ -384,6 +389,11 @@ html{scroll-padding-top:84px}
 .lista [open] summary::after{transform:translateY(5px) rotate(225deg)}
 .lista summary:focus-visible{outline-offset:-4px;outline-color:var(--azul);box-shadow:none}
 .lista details p{padding:2px 18px 18px;font-size:18px}
+.atende{margin-top:44px;text-align:center}
+.atende h3{font:400 clamp(26px,6vw,34px)/1.15 Lilita,"Arial Black",sans-serif;color:var(--azul-esc)}
+.atende p{margin:8px 0 20px;font-size:18px;font-weight:700}
+.atende div{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+@media(max-width:520px){.atende .botao{width:100%}}
 .lista details a{color:var(--azul-esc)}
 </style>
 <div class="nuvens" style="--cor:#ffdf7a"></div>
@@ -433,6 +443,11 @@ html{scroll-padding-top:84px}
    <details><summary>Posso perder meu progresso no teste?</summary><p>Pode. Durante o beta, o progresso e os itens podem ser ajustados ou reiniciados.</p></details>
    <details><summary>Qual é a idade mínima?</summary><p>13 anos, porque o jogo tem chat e foto de perfil entre jogadores.</p></details>
   </div>
+  <div class="atende" id="atendimento">
+   <h3>Precisa de ajuda?</h3>
+   <p>Fale com a equipe ou avise sobre alguém que quebrou as regras.</p>
+   <div><a class="botao ouro" href="sac.html">Fale conosco</a><a class="botao" href="denuncia.html">Denunciar jogador</a></div>
+  </div>
  </div>
 </section>
 
@@ -472,7 +487,7 @@ html{scroll-padding-top:84px}
  </div>
 </section>
 </main>
-<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
+<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
 
 <style>
 /* entrada das partes ao rolar: como as construções do jogo, sendo montadas no lugar */
@@ -528,6 +543,9 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
 .vaga .botao{width:100%;margin-top:4px}
 .vaga .outro{min-height:44px;border:0;background:none;color:#ffe06a;font:700 16px/1.3 Nunito,sans-serif;text-decoration:underline;cursor:pointer}
 .vaga pre{margin:6px 0 0;padding:12px 14px;border-radius:14px;background:#0d1b4570;font:600 16px/1.45 Nunito,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.conta>div{display:grid;gap:14px;margin-top:14px}
+.conta .ola{font-size:22px}.conta .nota{font-size:15px;font-weight:600}.conta .nota a{color:#ffe06a}
+.conta .falha{margin-top:14px;padding:10px 14px;border-radius:12px;background:#8e1f1f}
 .vaga .pronto{display:grid;gap:12px;margin-top:12px}.vaga [hidden]{display:none}
 </style>
 <dialog class="vaga" id="vaga" aria-labelledby="vaga-t">
@@ -548,6 +566,27 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
  </div>
 </dialog>
 
+<dialog class="vaga conta" id="conta" aria-labelledby="conta-t">
+ <h2 id="conta-t">Sua conta</h2>
+ <button class="sai" type="button" id="conta-sai" aria-label="Fechar">×</button>
+ <p id="conta-espera" role="status">Carregando...</p>
+ <div id="conta-fora" hidden>
+  <p>Entre com a mesma conta Google que você usa no jogo.</p>
+  <button class="google" type="button" id="conta-google"><img src="google.png" width="24" height="24" alt=""><span>Fazer login com o Google</span></button>
+  <p class="nota">Veja como usamos seus dados na <a href="privacidade.html">Política de Privacidade</a>.</p>
+ </div>
+ <div id="conta-dentro" hidden>
+  <p class="ola">Oi, <strong id="conta-nome"></strong>!</p>
+  <p id="conta-id"></p>
+  <a class="botao ouro" id="conta-painel" href="admin.html" hidden>Painel do ADM</a>
+  <a class="botao" href="sac.html">Fale conosco</a>
+  <a class="botao" href="denuncia.html">Denunciar jogador</a>
+  <button class="outro" type="button" id="conta-deixa">Sair da conta</button>
+ </div>
+ <p class="falha" id="conta-erro" role="alert" hidden></p>
+</dialog>
+
+<script type="module" src="entrar.js"></script>
 <script src="link-do-beta.js"></script>
 <script>
 {
@@ -644,7 +683,7 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
   const barra = document.getElementById("barra"), abre = document.getElementById("abre");
   const menu = v => { barra.classList.toggle("aberta", v); abre.setAttribute("aria-expanded", String(v)); };
   abre.onclick = () => menu(!barra.classList.contains("aberta"));
-  document.addEventListener("click", e => { if (!e.target.closest("#abre") && (e.target.closest("#menu a") || !e.target.closest("#menu"))) menu(false); });
+  document.addEventListener("click", e => { if (!e.target.closest("#abre") && (e.target.closest("#menu a,#menu button") || !e.target.closest("#menu"))) menu(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && barra.classList.contains("aberta")) { menu(false); abre.focus(); } });
   { const f = () => barra.classList.toggle("cheia", scrollY > innerHeight * .5); addEventListener("scroll", f, { passive: true }); f(); }
   const secao = new IntersectionObserver(l => l.forEach(e => {
