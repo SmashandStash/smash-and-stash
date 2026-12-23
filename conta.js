@@ -74,11 +74,12 @@ export function lerCodigo() {
 /* Turnstile (anti-robô). O token vale uma vez: depois de cada envio, o widget recomeça. */
 export function antiRobo(el) {
   let token = '', id = null;
+  const falha = document.createElement('p'); falha.className = 'aviso erro'; falha.hidden = true; el.after(falha);
   const montar = () => {
     if (id !== null) return;
     if (!window.turnstile) { setTimeout(montar, 300); return; }
     el.textContent = ''; id = window.turnstile.render(el, { sitekey: SITE_KEY, size: el.clientWidth < 300 ? 'compact' : 'flexible', language: 'pt-br', theme: 'light',
-      callback: t => { token = t; }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; } });
+      callback: t => { token = t; falha.hidden = true; }, 'expired-callback': () => { token = ''; }, 'error-callback': cod => { token = ''; falha.textContent = 'A verificação anti-robô falhou (código ' + cod + '). Atualize a página e tente de novo.'; falha.hidden = false; } });
   };
   montar();
   /* se o anti-robô não carregar, avisa em vez de deixar a pessoa esperando */

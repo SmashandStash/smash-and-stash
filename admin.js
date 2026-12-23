@@ -1,7 +1,7 @@
 /* Administração. Quem decide se a conta pode entrar é o SERVIDOR, em cada ação (UID do ADM, e-mail verificado
    e login do Google). Esta página não guarda nenhum UID nem senha.
    Tudo o que os jogadores escreveram aparece com textContent (nunca innerHTML): código dentro de denúncia não roda aqui. */
-import { entrar, sair, quandoMudarLogin, pedir, textoErro, aviso, auth } from './conta.js';
+import { entrar, sair, quandoMudarLogin, pedir, textoErro, aviso, auth } from './conta.js?v=19';
 
 const $ = id => document.getElementById(id);
 const av = $('aviso'), lista = $('lista');

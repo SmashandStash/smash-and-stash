@@ -1,6 +1,6 @@
 /* Denunciar jogador: precisa do login do Google. Quem denuncia vem do login (o servidor pega do token),
    nunca do formulário. O servidor confere se o ID existe e mostra o nick atual. */
-import { entrar, sair, quandoMudarLogin, pedir, textoErro, lerCodigo, antiRobo, aviso } from './conta.js';
+import { entrar, sair, quandoMudarLogin, pedir, textoErro, lerCodigo, antiRobo, aviso } from './conta.js?v=19';
 
 const $ = id => document.getElementById(id);
 const ficha = $('ficha'), btn = $('enviar'), av = $('aviso');

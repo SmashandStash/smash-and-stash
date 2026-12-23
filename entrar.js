@@ -27,7 +27,7 @@ async function mudou(u) {
 abre.onclick = async () => {
   janela.showModal(); if (c) return;
   erro(''); mostra('espera');
-  try { c = await import('./conta.js'); c.quandoMudarLogin(mudou); }
+  try { c = await import('./conta.js?v=19'); c.quandoMudarLogin(mudou); }
   catch (e) { c = null; mostra('fora'); erro('O login não carregou. Confira sua internet e abra esta janela de novo.'); }
 };
 $('conta-google').onclick = async () => {

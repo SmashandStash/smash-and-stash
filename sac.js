@@ -1,6 +1,6 @@
 /* Fale conosco: funciona sem login (chega como "não verificado").
    Com login do Google, ou aberto pelo jogo (link com código), chega como verificado. */
-import { entrar, sair, quandoMudarLogin, pedir, textoErro, lerCodigo, antiRobo, aviso, auth } from './conta.js';
+import { entrar, sair, quandoMudarLogin, pedir, textoErro, lerCodigo, antiRobo, aviso, auth } from './conta.js?v=19';
 
 const $ = id => document.getElementById(id);
 const ficha = $('ficha'), btn = $('enviar'), av = $('aviso');
