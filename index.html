@@ -19,8 +19,8 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Smash & Stash: Village Battle", "alternateName": ["Smash and Stash", "Smash & Stash"], "url": "https://smashandstash.github.io/smash-and-stash/", "image": "https://smashandstash.github.io/smash-and-stash/compartilhar.jpg", "description": "Jogo de batalha de vilas 5 contra 5 para Android, online e grátis. Corte árvores, quebre pedras, construa com seu time e derrube a prefeitura inimiga. Conheça os 9 heróis.", "inLanguage": "pt-BR", "gamePlatform": "Android", "operatingSystem": "Android 7.0 ou superior", "applicationCategory": "GameApplication", "playMode": ["MultiPlayer", "SinglePlayer"], "author": {"@type": "Person", "name": "Lucas (Taka)"}}</script>
 <meta name="theme-color" content="#2f9cf0">
 <link rel="icon" href="icone.png">
-<link rel="stylesheet" href="estilo.css?v=29">
-<script src="cortina.js?v=29"></script>
+<link rel="stylesheet" href="estilo.css?v=31">
+<script src="cortina.js?v=31"></script>
 <link rel="preload" href="lilita.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fundo-dia.webp" as="image">
 <style>.herois.perto{--fundo:url(fundo-tarde.webp)}.beta.perto{--fundo:url(fundo-noite.webp)}</style>
@@ -33,8 +33,19 @@ if (!CALMO) document.documentElement.classList.add("anima");
 if ((performance.getEntriesByType("navigation")[0] || {}).type === "reload") {
   history.scrollRestoration = "manual"; if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   const cima = () => scrollTo({ top: 0, behavior: "instant" }); cima();
-  addEventListener("load", () => { if (scrollY < 5 || !window.mexeu) cima(); setTimeout(() => { history.scrollRestoration = "auto"; }, 500); });
-  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, () => { window.mexeu = true; }, { once: true, passive: true });
+  // segura no topo até a cortina abrir e a roda do mouse (ou o dedo) que já vinha girando parar; no máximo 1 s depois de abrir
+  let livre = false, giro = 0, aberta = 0;
+  const segura = e => { if (livre) return; giro = performance.now(); if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); };
+  for (const ev of ["wheel", "touchmove"]) addEventListener(ev, segura, { passive: false, capture: true });
+  addEventListener("scroll", () => { if (!livre && scrollY > 0) cima(); });
+  const olha = setInterval(() => {
+    const t = performance.now(), coberta = document.querySelector(".cortina:not(.abre)");
+    if (t < 6000 && (document.readyState === "loading" || coberta)) return;
+    aberta = aberta || t; if (t - aberta < 1000 && (t - aberta < 200 || t - giro < 180)) return;
+    clearInterval(olha); cima(); livre = true;
+    for (const ev of ["wheel", "touchmove"]) removeEventListener(ev, segura, { capture: true });
+    setTimeout(() => { history.scrollRestoration = "auto"; }, 500);
+  }, 40);
 }
 </script>
 </head>
@@ -114,7 +125,7 @@ html{scroll-padding-top:84px}
   <h1><img class="logo" src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"></h1>
   <img class="selo-topo" src="selo.webp" width="600" height="389" alt="Village Battle">
   <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
-  <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp?v=23" width="1440" height="1200"><img src="cena-larga.webp?v=23" width="2400" height="960" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Atlas com sua caneca, Bjorn, Nix, Diana, Chip, Flora, Cid, Vulko com uma bomba e Íris"></picture>
+  <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp?v=32" width="1440" height="1200"><img src="cena-larga.webp?v=32" width="2400" height="960" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Atlas com sua caneca, Bjorn, Nix, Diana, Chip, Flora, Cid, Vulko com uma bomba e Íris"></picture>
   <p class="letreiro convite" aria-hidden="true">Qual deles é o seu?</p>
 </header>
 <i class="trava" aria-hidden="true"></i>
@@ -240,7 +251,7 @@ html{scroll-padding-top:84px}
   const baixa = async () => {
     const n = ++vez, k = estreito.matches ? "celular" : "larga";
     try {
-      const [folha, fluxo, ultima] = await Promise.all([pega("camera-" + k + ".webp?v=23"), pega("fluxo-" + k + ".webp?v=25"), pega("cena-fim-" + k + ".webp?v=23")]);
+      const [folha, fluxo, ultima] = await Promise.all([pega("camera-" + k + ".webp?v=32"), pega("fluxo-" + k + ".webp?v=32"), pega("cena-fim-" + k + ".webp?v=32")]);
       if (n !== vez) return;
       const novo = await monta(folha, fluxo); if (n !== vez) return;
       const caixa = document.createElement("span"); ultima.alt = ""; ultima.style.opacity = 0; caixa.append(ultima); cena.append(novo.c, caixa);
