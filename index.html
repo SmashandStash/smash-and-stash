@@ -89,6 +89,7 @@ html{scroll-padding-top:84px}
 .palco.vivo .ceu{animation:none;transform:translateY(calc(var(--t,0)*5%)) scale(calc(1 + var(--t,0)*.16));transform-origin:50% 60%}
 .palco.vivo .cena{--l:100vw;--h:calc(var(--l)*.4);position:absolute;left:50%;bottom:calc(var(--h)*-.17);width:var(--l);height:var(--h);margin:0 0 0 calc(var(--l)/-2);display:block;transform-origin:50% 72%;transform:scale(calc(1.18 - var(--t,0)*.17))}
 .palco.vivo .cena img,.palco.vivo .cena canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;animation:none}
+.palco.vivo .cena img{z-index:1}.palco.vivo .ceu,.palco.vivo .cena{will-change:transform}
 .palco.vivo .abertura>h1,.palco.vivo .selo-topo,.palco.vivo .abertura>.botao{opacity:calc(1 - var(--s,0));transform:translateY(calc(var(--s,0)*-18px))}
 .palco.vivo.sumiu .abertura>.botao{visibility:hidden}
 .convite{display:none}
@@ -109,57 +110,90 @@ html{scroll-padding-top:84px}
 {
   const palco = document.getElementById("palco"), cena = palco.querySelector(".cena"), foto = cena.querySelector("img");
   // só se mexe quando a pessoa rola, então vale para todo mundo
-  {
-    palco.classList.add("vivo");
-    const QUADROS = 24, COLUNAS = 4, lim = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
-    let folha = null, tela = null, chegada = null, W, H, alvo = 0, t = 0, ultimo = -1, anda = 0, fim = 0;
-    const pinta = () => {
-      const v = palco.style; v.setProperty("--t", t.toFixed(4)); v.setProperty("--s", lim(t, .12, .5).toFixed(3)); v.setProperty("--f", lim(t, .6, .9).toFixed(3));
-      palco.classList.toggle("sumiu", t > .45);
-      const q = Math.round(t * (QUADROS - 1));
-      if (folha && q !== ultimo) {
-        ultimo = q; const c = tela.getContext("2d");
-        // parado no começo ou no fim, entra a foto grande e nítida; os quadros menores ficam só para o movimento
-        const noFim = q === QUADROS - 1 && !!chegada;
-        if (chegada) chegada.style.opacity = noFim ? 1 : 0;
-        if (!q || noFim) { foto.style.opacity = q ? 0 : 1; tela.style.opacity = 0; return; }
-        tela.style.opacity = 1;
-        c.clearRect(0, 0, W, H); c.drawImage(folha, q % COLUNAS * W, Math.floor(q / COLUNAS) * H, W, H, 0, 0, W, H);
-        tela.hidden = false; foto.style.opacity = 0;
-      }
+  palco.classList.add("vivo");
+  const QUADROS = 24, COLUNAS = 4, LINHAS = 6, ALCANCE = 40, lim = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+  let filme = null, chegada = null, alvo = 0, t = 0, anda = 0, antes = 0, fim = 0, vez = 0;
+
+  // desenha qualquer ponto do caminho: puxa os dois quadros vizinhos na direção do movimento e mistura
+  const VERT = "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
+  const FRAG = "precision highp float;varying vec2 u;uniform sampler2D a,b,m;uniform vec2 l,g;uniform float f;void main(){vec2 c=clamp(u,g*.5,1.-g*.5);vec2 d=(texture2D(m,(c+l)/vec2(4.,6.)).rg*255.-128.)/127.*f_ALC;gl_FragColor=mix(texture2D(a,u-d*f),texture2D(b,u+d*(1.-f)),f);}";
+  async function monta(folha, fluxo) {
+    const W = folha.naturalWidth / COLUNAS, H = folha.naturalHeight / LINHAS;
+    const c = document.createElement("canvas"); c.width = W; c.height = H; c.style.opacity = 0;
+    const corte = document.createElement("canvas"); corte.width = W; corte.height = H; const x = corte.getContext("2d");
+    const recorta = q => { x.clearRect(0, 0, W, H); x.drawImage(folha, q % COLUNAS * W, Math.floor(q / COLUNAS) * H, W, H, 0, 0, W, H); };
+    const gl = c.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+    if (!gl) { // aparelho sem WebGL: mostra o quadro mais perto
+      let ultimo = -1; const d = c.getContext("2d");
+      return { c, desenha(t) { const q = Math.round(t * (QUADROS - 1)); if (q === ultimo) return; ultimo = q; d.clearRect(0, 0, W, H); d.drawImage(folha, q % COLUNAS * W, Math.floor(q / COLUNAS) * H, W, H, 0, 0, W, H); } };
+    }
+    const pr = gl.createProgram();
+    for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG.replace("f_ALC", "vec2(" + (ALCANCE / W).toFixed(6) + "," + (ALCANCE / H).toFixed(6) + ")")]]) {
+      const sh = gl.createShader(tipo); gl.shaderSource(sh, fonte); gl.compileShader(sh); gl.attachShader(pr, sh);
+    }
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "p"), 2, gl.FLOAT, false, 0, 0);
+    const un = n => gl.getUniformLocation(pr, n), ul = un("l"), uf = un("f");
+    gl.uniform1i(un("a"), 0); gl.uniform1i(un("b"), 1); gl.uniform1i(un("m"), 2); gl.uniform2f(un("g"), 4 / W, 4 / H);
+    const textura = (fonte, premult) => {
+      const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premult); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return tx;
     };
-    const passo = () => {
-      t += (alvo - t) * .2; if (Math.abs(alvo - t) < .002) t = alvo;
-      pinta(); anda = t === alvo ? 0 : requestAnimationFrame(passo);
-    };
-    const mede = () => {
-      alvo = lim(-palco.getBoundingClientRect().top, 0, (palco.offsetHeight - palco.firstElementChild.offsetHeight) * .92);
-      if (alvo !== t) { t += (alvo - t) * .5; pinta(); }
-      if (!anda && alvo !== t) anda = requestAnimationFrame(passo);
-      clearTimeout(fim); fim = setTimeout(() => { if (t !== alvo) { t = alvo; pinta(); } }, 600);
-    };
-    addEventListener("scroll", mede, { passive: true }); addEventListener("resize", mede);
-    // a folha com os quadros só baixa depois que a página abriu
-    const estreito = matchMedia("(max-width:760px)");
-    const baixa = () => {
-      const i = new Image(), cel = estreito.matches;
-      i.onload = () => {
-        if (cel !== estreito.matches) return;
-        if (!tela) { tela = document.createElement("canvas"); tela.hidden = true; cena.append(tela); }
-        W = tela.width = i.naturalWidth / COLUNAS; H = tela.height = i.naturalHeight / (QUADROS / COLUNAS); folha = i; ultimo = -1; pinta();
-      };
-      i.src = cel ? "camera-celular.webp?v=23" : "camera-larga.webp?v=23";
-      const f = new Image(); f.alt = ""; f.style.opacity = 0;
-      f.src = cel ? "cena-fim-celular.webp?v=23" : "cena-fim-larga.webp?v=23";
-      f.decode().then(() => { if (cel !== estreito.matches) return; if (chegada) chegada.parentNode.remove(); chegada = f; const v = document.createElement("span"); v.append(f); cena.append(v); ultimo = -1; pinta(); }).catch(() => {});
-    };
-    let pediu = false;
-    const pede = () => { if (!pediu) { pediu = true; baixa(); } };
-    if (document.readyState === "complete") pede();
-    else { addEventListener("load", pede); addEventListener("scroll", pede, { once: true, passive: true }); setTimeout(pede, 2500); }
-    estreito.addEventListener("change", () => { folha = null; if (tela) tela.hidden = true; if (chegada) { chegada.parentNode.remove(); chegada = null; } foto.style.opacity = ""; baixa(); });
-    mede();
+    gl.activeTexture(gl.TEXTURE2); textura(fluxo, false); gl.activeTexture(gl.TEXTURE0);
+    const quadros = [];
+    for (let q = 0; q < QUADROS; q++) { recorta(q); quadros.push(textura(corte, true)); await new Promise(r => setTimeout(r, 8)); } // um por vez, para não travar a página
+    c.addEventListener("webglcontextlost", () => { if (filme && filme.c === c) { filme = null; c.remove(); pinta(); } });
+    return { c, desenha(t) {
+      const p = t * (QUADROS - 1), q = Math.min(QUADROS - 2, Math.floor(p));
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, quadros[q]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, quadros[q + 1]);
+      gl.uniform2f(ul, q % COLUNAS, Math.floor(q / COLUNAS)); gl.uniform1f(uf, p - q); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } };
   }
+
+  const pinta = () => {
+    const v = palco.style; v.setProperty("--t", t.toFixed(5)); v.setProperty("--s", lim(t, .12, .5).toFixed(3)); v.setProperty("--f", lim(t, .6, .9).toFixed(3));
+    palco.classList.toggle("sumiu", t > .45);
+    // parado no começo ou no fim, entra a foto grande e nítida por cima
+    const usa = !filme ? foto : t === 0 ? foto : t === 1 ? chegada : null;
+    for (const f of [foto, chegada]) if (f) { f.style.transition = f === usa ? "opacity .2s" : "none"; f.style.opacity = f === usa ? 1 : 0; }
+    if (filme) { filme.c.style.opacity = 1; filme.desenha(t); }
+  };
+  const passo = agora => {
+    const dt = Math.min(50, antes ? agora - antes : 16); antes = agora;
+    t += (alvo - t) * (1 - Math.exp(-dt / 95)); if (Math.abs(alvo - t) < .0006) t = alvo;
+    pinta(); anda = t === alvo ? 0 : requestAnimationFrame(passo); if (!anda) antes = 0;
+  };
+  const mede = () => {
+    alvo = lim(-palco.getBoundingClientRect().top, 0, (palco.offsetHeight - palco.firstElementChild.offsetHeight) * .92);
+    if (!anda && alvo !== t) anda = requestAnimationFrame(passo);
+    clearTimeout(fim); fim = setTimeout(() => { if (t !== alvo) { t = alvo; pinta(); } }, 1500);
+  };
+  addEventListener("scroll", mede, { passive: true }); addEventListener("resize", mede);
+
+  // o filme só baixa depois que a página abriu
+  const estreito = matchMedia("(max-width:760px)");
+  const pega = async nome => { const i = new Image(); i.src = nome; await i.decode(); return i; };
+  const baixa = async () => {
+    const n = ++vez, k = estreito.matches ? "celular" : "larga";
+    try {
+      const [folha, fluxo, ultima] = await Promise.all([pega("camera-" + k + ".webp?v=23"), pega("fluxo-" + k + ".webp?v=25"), pega("cena-fim-" + k + ".webp?v=23")]);
+      if (n !== vez) return;
+      const novo = await monta(folha, fluxo); if (n !== vez) return;
+      const caixa = document.createElement("span"); ultima.alt = ""; ultima.style.opacity = 0; caixa.append(ultima); cena.append(novo.c, caixa);
+      chegada = ultima; filme = novo; pinta();
+    } catch (e) { /* sem o filme, fica a foto */ }
+  };
+  let pediu = false;
+  const pede = () => { if (!pediu) { pediu = true; baixa(); } };
+  if (document.readyState === "complete") pede();
+  else { addEventListener("load", pede); addEventListener("scroll", pede, { once: true, passive: true }); setTimeout(pede, 2500); }
+  estreito.addEventListener("change", () => { filme = null; if (chegada) { chegada.parentNode.remove(); chegada = null; } cena.querySelectorAll("canvas").forEach(c => c.remove()); pinta(); baixa(); });
+  mede();
 }
 </script>
 
@@ -519,14 +553,14 @@ html{scroll-padding-top:84px}
 @keyframes nuvens{from{background-position:-70px 0,-22px 0}to{background-position:70px 0,118px 0}}
 .bolha{position:fixed;right:14px;bottom:22px;z-index:50;width:64px;height:64px;animation:passeia 26s ease-in-out infinite}
 .bolha[hidden]{display:none}
-.bolha{transition:opacity .25s,visibility .25s}
-.bolha.some{opacity:0;visibility:hidden}
+.bolha{opacity:var(--o,1);transition:opacity .15s linear,visibility .25s}
+.bolha.some,.bolha.longe{opacity:0;visibility:hidden}
 .bolha:hover,.bolha:focus-within,.bolha.falando{animation-play-state:paused}
 .bolha-icone{display:block;width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 5px 14px #0d1b4599;animation:respira 3.2s ease-in-out infinite}
 .bolha-icone img{display:block;width:64px;height:64px}
 .bolha-fala{position:absolute;right:78px;top:50%;display:flex;align-items:center;width:max-content;max-width:min(250px,calc(100vw - 110px));border-radius:18px;background:#fff;box-shadow:0 5px 16px #0d1b4566;opacity:0;visibility:hidden;transform:translateY(-50%) scale(.3);transform-origin:calc(100% + 30px) 50%;transition:transform .32s cubic-bezier(.3,1.5,.6,1),opacity .2s,visibility .32s}
 .bolha-fala::after{content:"";position:absolute;right:-8px;top:calc(50% - 8px);border:8px solid #0000;border-right:0;border-left-color:#fff}
-.falando:not(.some) .bolha-fala{opacity:1;visibility:visible;transform:translateY(-50%)}
+.falando:not(.some,.meio) .bolha-fala{opacity:1;visibility:visible;transform:translateY(-50%)}
 .bolha-fala a{padding:12px 2px 12px 16px;color:var(--tinta);font-size:16px;font-weight:800;line-height:1.3;text-decoration:none}
 .bolha-fala button{flex:none;width:44px;height:44px;border:0;background:none;color:#51608c;font-size:22px;line-height:1;cursor:pointer}
 @keyframes passeia{0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,-9vh)}45%{transform:translate(-2px,-24vh)}60%{transform:translate(-14px,-31vh)}80%{transform:translate(-4px,-13vh)}}
@@ -621,7 +655,14 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
       setTimeout(() => bolha.classList.remove("falando"), 8000);
     };
     // o quadro do grupo já está na tela: a bolha sai da frente
+    // o quadro do grupo já está na tela: a bolha sai da frente
     new IntersectionObserver(([e]) => bolha.classList.toggle("some", e.isIntersecting), { threshold: .3 }).observe(document.getElementById("zap"));
+    // subindo para a abertura ela vai ficando transparente, para não tampar os heróis
+    const abre = document.getElementById("palco"), some = () => {
+      const o = Math.min(1, Math.max(0, 1.4 - abre.getBoundingClientRect().bottom / innerHeight * 2));
+      bolha.style.setProperty("--o", o.toFixed(2)); bolha.classList.toggle("longe", o < .05); bolha.classList.toggle("meio", o < .95);
+    };
+    addEventListener("scroll", some, { passive: true }); addEventListener("resize", some); some();
     const primeira = setTimeout(fala, 5000);
     relogio = setInterval(fala, 40000);
     document.getElementById("bolha-fecha").onclick = () => { clearTimeout(primeira); clearTimeout(espera); clearInterval(relogio); bolha.classList.remove("falando"); };
