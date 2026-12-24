@@ -101,7 +101,7 @@ html{scroll-padding-top:84px}
   <h1><img class="logo" src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"></h1>
   <img class="selo-topo" src="selo.webp" width="600" height="389" alt="Village Battle">
   <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
-  <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp" width="840" height="700"><img src="cena-larga.webp" width="1900" height="760" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Otto com sua caneca, Grizzly, Sombra, Quill, Jack, Eva, Arthur, Félix com uma bomba e Íris"></picture>
+  <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp?v=23" width="1440" height="1200"><img src="cena-larga.webp?v=23" width="2400" height="960" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Otto com sua caneca, Grizzly, Sombra, Quill, Jack, Eva, Arthur, Félix com uma bomba e Íris"></picture>
   <p class="letreiro convite" aria-hidden="true">Qual deles é o seu?</p>
 </header>
 </div>
@@ -112,13 +112,18 @@ html{scroll-padding-top:84px}
   {
     palco.classList.add("vivo");
     const QUADROS = 24, COLUNAS = 4, lim = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
-    let folha = null, tela = null, W, H, alvo = 0, t = 0, ultimo = -1, anda = 0, fim = 0;
+    let folha = null, tela = null, chegada = null, W, H, alvo = 0, t = 0, ultimo = -1, anda = 0, fim = 0;
     const pinta = () => {
       const v = palco.style; v.setProperty("--t", t.toFixed(4)); v.setProperty("--s", lim(t, .12, .5).toFixed(3)); v.setProperty("--f", lim(t, .6, .9).toFixed(3));
       palco.classList.toggle("sumiu", t > .45);
       const q = Math.round(t * (QUADROS - 1));
       if (folha && q !== ultimo) {
         ultimo = q; const c = tela.getContext("2d");
+        // parado no começo ou no fim, entra a foto grande e nítida; os quadros menores ficam só para o movimento
+        const noFim = q === QUADROS - 1 && !!chegada;
+        if (chegada) chegada.style.opacity = noFim ? 1 : 0;
+        if (!q || noFim) { foto.style.opacity = q ? 0 : 1; tela.style.opacity = 0; return; }
+        tela.style.opacity = 1;
         c.clearRect(0, 0, W, H); c.drawImage(folha, q % COLUNAS * W, Math.floor(q / COLUNAS) * H, W, H, 0, 0, W, H);
         tela.hidden = false; foto.style.opacity = 0;
       }
@@ -143,13 +148,16 @@ html{scroll-padding-top:84px}
         if (!tela) { tela = document.createElement("canvas"); tela.hidden = true; cena.append(tela); }
         W = tela.width = i.naturalWidth / COLUNAS; H = tela.height = i.naturalHeight / (QUADROS / COLUNAS); folha = i; ultimo = -1; pinta();
       };
-      i.src = cel ? "camera-celular.webp" : "camera-larga.webp";
+      i.src = cel ? "camera-celular.webp?v=23" : "camera-larga.webp?v=23";
+      const f = new Image(); f.alt = ""; f.style.opacity = 0;
+      f.src = cel ? "cena-fim-celular.webp?v=23" : "cena-fim-larga.webp?v=23";
+      f.decode().then(() => { if (cel !== estreito.matches) return; if (chegada) chegada.parentNode.remove(); chegada = f; const v = document.createElement("span"); v.append(f); cena.append(v); ultimo = -1; pinta(); }).catch(() => {});
     };
     let pediu = false;
     const pede = () => { if (!pediu) { pediu = true; baixa(); } };
     if (document.readyState === "complete") pede();
     else { addEventListener("load", pede); addEventListener("scroll", pede, { once: true, passive: true }); setTimeout(pede, 2500); }
-    estreito.addEventListener("change", () => { folha = null; if (tela) tela.hidden = true; foto.style.opacity = ""; baixa(); });
+    estreito.addEventListener("change", () => { folha = null; if (tela) tela.hidden = true; if (chegada) { chegada.parentNode.remove(); chegada = null; } foto.style.opacity = ""; baixa(); });
     mede();
   }
 }
