@@ -19,7 +19,8 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Smash & Stash: Village Battle", "alternateName": ["Smash and Stash", "Smash & Stash"], "url": "https://smashandstash.github.io/smash-and-stash/", "image": "https://smashandstash.github.io/smash-and-stash/compartilhar.jpg", "description": "Jogo de batalha de vilas 5 contra 5 para Android, online e grátis. Corte árvores, quebre pedras, construa com seu time e derrube a prefeitura inimiga. Conheça os 9 heróis.", "inLanguage": "pt-BR", "gamePlatform": "Android", "operatingSystem": "Android 7.0 ou superior", "applicationCategory": "GameApplication", "playMode": ["MultiPlayer", "SinglePlayer"], "author": {"@type": "Person", "name": "Lucas (Taka)"}}</script>
 <meta name="theme-color" content="#2f9cf0">
 <link rel="icon" href="icone.png">
-<link rel="stylesheet" href="estilo.css?v=19">
+<link rel="stylesheet" href="estilo.css?v=29">
+<script src="cortina.js?v=29"></script>
 <link rel="preload" href="lilita.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fundo-dia.webp" as="image">
 <style>.herois.perto{--fundo:url(fundo-tarde.webp)}.beta.perto{--fundo:url(fundo-noite.webp)}</style>
@@ -28,12 +29,6 @@
 // aparelho que pede menos movimento: sem entradas e sem vídeo tocando sozinho (a câmera do topo segue a rolagem para todos)
 var CALMO = matchMedia("(prefers-reduced-motion:reduce)").matches;
 if (!CALMO) document.documentElement.classList.add("anima");
-// recarregou a página: começa sempre do topo
-{ const n = performance.getEntriesByType("navigation")[0];
-  if (n && n.type === "reload") {
-    history.scrollRestoration = "manual"; if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-    addEventListener("load", () => setTimeout(() => { history.scrollRestoration = "auto"; }, 300));
-  } }
 // recarregou a página: volta para o começo (quem chega por link ou pelo botão voltar continua no lugar certo)
 if ((performance.getEntriesByType("navigation")[0] || {}).type === "reload") {
   history.scrollRestoration = "manual"; if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -632,35 +627,21 @@ html{scroll-padding-top:84px}
 html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha-fala{transition:none}
 </style>
 <style>
-.subir{position:fixed;left:14px;bottom:22px;z-index:49;display:grid;place-items:center;width:54px;height:54px;padding:0 0 4px;border:3px solid var(--tinta);border-radius:16px;background:linear-gradient(#ffe27a 48%,var(--ouro) 48%);box-shadow:0 5px 0 var(--tinta);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .2s,transform .2s,visibility .2s;-webkit-tap-highlight-color:transparent}
+.subir{position:fixed;left:16px;bottom:24px;z-index:49;display:grid;place-items:center;width:56px;height:56px;padding:0 0 5px;border:4px solid var(--tinta);border-radius:18px;background:linear-gradient(#ffe06a 0 46%,var(--ouro) 46%);box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -6px 0 var(--ouro-esc),0 5px 0 var(--tinta);color:var(--tinta);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(26px) scale(.7);transition:opacity .2s,visibility .2s,transform .32s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
 .subir.on{opacity:1;visibility:visible;transform:none}
-.subir:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tinta)}
-.subir svg{width:28px;height:28px}
+.subir:hover{filter:brightness(1.07)}.subir.on:active{transform:translateY(4px);box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -3px 0 var(--ouro-esc),0 1px 0 var(--tinta);transition-duration:.06s}
+.subir svg{width:33px;height:33px}
+@media(max-width:760px){.subir{left:12px;bottom:18px;width:50px;height:50px;border-radius:16px}.subir svg{width:29px;height:29px}}
 </style>
-<button class="subir" id="subir" type="button" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="#0d1b45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l7-7 7 7M12 8v11"/></svg></button>
+<button class="subir" id="subir" type="button" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 22 13h-5.6v8.4H7.600V13H2z"/></svg></button>
 <script>
 {
-  const b = document.getElementById("subir"), ve = () => b.classList.toggle("on", scrollY > document.getElementById("palco").offsetHeight);
-  addEventListener("scroll", ve, { passive: true }); ve();
-  b.onclick = () => { b.blur(); scrollTo({ top: 0, behavior: CALMO ? "instant" : "smooth" }); };
-}
-</script>
-<style>
-.sobe{position:fixed;left:14px;bottom:22px;z-index:50;display:grid;place-items:center;width:56px;height:56px;padding:0;border:3px solid var(--tinta);border-radius:50%;background:linear-gradient(#ffe37a,#ffc52b 52%,#f5a812);box-shadow:0 4px 0 var(--tinta),0 8px 16px #0d1b4566;color:var(--tinta);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(24px) scale(.7);transition:opacity .2s,visibility .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
-.sobe.on{opacity:1;visibility:visible;transform:none}
-.sobe:hover{filter:brightness(1.07)}.sobe:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
-.sobe:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.sobe svg{width:28px;height:28px}
-@media(max-width:760px){.sobe{width:48px;height:48px}.sobe svg{width:24px;height:24px}}
-</style>
-<button class="sobe" id="sobe" type="button" aria-label="Voltar ao início da página"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11.5L12 4.5l7 7"/></svg></button>
-<script>
-{ const b = document.getElementById("sobe"), cel = matchMedia("(max-width:760px)");
-  let antes = scrollY, subiu = 0;
+  const b = document.getElementById("subir"), cel = matchMedia("(max-width:760px)"); let antes = scrollY, subiu = 0;
   // no celular só aparece quando a pessoa começa a subir, para não tampar os botões
   const ve = () => { const y = scrollY, d = y - antes; antes = y; subiu = d < 0 ? Math.min(60, subiu - d) : d > 0 ? Math.max(0, subiu - d * 3) : subiu; b.classList.toggle("on", y > innerHeight * 1.6 && (!cel.matches || subiu > 24)); };
   addEventListener("scroll", ve, { passive: true }); addEventListener("resize", ve); ve();
-  b.onclick = () => { b.blur(); scrollTo({ top: 0, behavior: CALMO ? "instant" : "smooth" }); }; }
+  b.onclick = () => { b.blur(); scrollTo({ top: 0, behavior: CALMO ? "instant" : "smooth" }); };
+}
 </script>
 <div class="bolha" id="bolha" role="complementary" aria-label="Grupo no WhatsApp" hidden>
  <div class="bolha-fala"><a data-zap href="#beta" target="_blank" rel="noopener" id="bolha-texto">Entre no nosso grupo!</a><button type="button" id="bolha-fecha" aria-label="Não mostrar mais mensagens">×</button></div>
@@ -669,7 +650,7 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
 
 <style>
 .vaga{width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:26px 24px 28px;border:4px solid var(--tinta);border-radius:24px;color:#fff;background:linear-gradient(#2b68ee,#173fae);box-shadow:inset 0 0 0 5px var(--ouro),0 8px 0 var(--tinta);font-size:17px;font-weight:700}
-.vaga::backdrop{background:#0d1b45b3}
+.vaga::backdrop{background:#0a1538cc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .vaga h2{padding-right:44px;font-size:32px;text-shadow:0 3px 0 var(--tinta)}
 .vaga .sai{position:absolute;top:18px;right:18px;width:44px;height:44px;border:3px solid var(--tinta);border-radius:14px;color:#fff;background:#0d1b4580;font-size:24px;line-height:1;cursor:pointer}
 .vaga p{overflow-wrap:anywhere}.vaga p i{font-style:normal;white-space:nowrap}

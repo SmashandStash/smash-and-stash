@@ -24,8 +24,9 @@ $('entrar').onclick = async () => {
 $('sair').onclick = () => sair();
 $('recarregar').onclick = () => carregar();
 document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
-  aba = b.dataset.aba; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); carregar();
+  aba = b.dataset.aba; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); carregar(); entra(lista);
 });
+function entra(e) { e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra'); }
 
 quandoMudarLogin(async u => {
   $('porta').hidden = !!u; $('painel').hidden = true;
@@ -38,7 +39,7 @@ quandoMudarLogin(async u => {
     aviso($('avisoPorta'), 'erro', r.erro === 'proibido' ? 'Esta conta não tem acesso. Saindo...' : textoErro(r.erro));
     setTimeout(() => sair(), 2500); return;
   }
-  $('quem').textContent = u.email || 'ADM'; $('painel').hidden = false; desenha(r.L);
+  $('quem').textContent = u.email || 'ADM'; $('painel').hidden = false; entra($('painel')); desenha(r.L);
 });
 
 async function carregar() {

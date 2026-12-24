@@ -32,3 +32,18 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;overf
 .google:hover{background:#f2f6ff}.google img{flex:none;width:24px;height:24px}
 .google[hidden]{display:none}
 @media(max-width:420px){.google{gap:9px;padding-inline:12px;font-size:16px;white-space:nowrap}}
+/* cortina entre as páginas (cortina.js) */
+.cortina{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:all;display:grid;place-items:center;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none}
+.cortina i{position:absolute;inset:-6% -30%;border:solid var(--ouro);border-width:0 14px;outline:10px solid var(--tinta);background:radial-gradient(circle at 50% 50%,#2f74f5,#1a47bd 45%,#0f2a78);transform:skewX(-14deg)}
+.cortina img{position:relative;width:min(340px,58vw);height:auto;filter:drop-shadow(0 8px 0 #0d1b4580)}
+.cortina.fecha i{animation:cortina-fecha .42s cubic-bezier(.6,0,.25,1) both}.cortina.fecha img{animation:cortina-logo .34s .16s cubic-bezier(.3,1.6,.5,1) both}
+.cortina.abre{pointer-events:none}.cortina.abre i{animation:cortina-abre .55s cubic-bezier(.6,0,.25,1) both}.cortina.abre img{animation:cortina-some .22s ease-in both}
+@keyframes cortina-fecha{from{transform:translateX(-120%) skewX(-14deg)}}@keyframes cortina-abre{to{transform:translateX(120%) skewX(-14deg)}}
+@keyframes cortina-logo{from{opacity:0;transform:scale(.4)}}@keyframes cortina-some{to{opacity:0;transform:scale(1.25)}}
+/* janelas: entram com um pulo e o fundo escurece; ao fechar, saem suaves (cortina.js) */
+@media(prefers-reduced-motion:no-preference){
+dialog[open]{animation:janela .42s cubic-bezier(.25,1.45,.45,1)}dialog[open]::backdrop{animation:escurece .3s both}
+dialog.saindo[open]{animation:janela-sai .2s ease-in both}dialog.saindo[open]::backdrop{animation:clareia .2s both}
+.entra{animation:entra .34s cubic-bezier(.25,1.3,.45,1)}}
+@keyframes janela{from{opacity:0;transform:translateY(60px) scale(.72)}}@keyframes janela-sai{to{opacity:0;transform:translateY(30px) scale(.86)}}
+@keyframes escurece{from{opacity:0}}@keyframes clareia{to{opacity:0}}@keyframes entra{from{opacity:0;transform:translateX(46px)}}
