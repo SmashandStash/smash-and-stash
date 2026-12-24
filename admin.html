@@ -68,6 +68,15 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
 .tag{display:inline-block;padding:1px 10px;border-radius:999px;background:#dfe8ff;font-size:14px}
 .tag.v{background:#c9f5d6}.tag.n{background:#ffe0e0}
 .texto .item .acoes a.botao{color:#fff}
+.tag.m{background:#fff0c2}
+.filtros{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px}
+.filtros label{display:grid;gap:4px;font-weight:800;color:var(--azul-esc)}
+.filtros select{min-height:46px;padding:6px 12px;border:3px solid var(--tinta);border-radius:14px;color:var(--tinta);background:#fff;font:700 17px/1.3 Nunito,sans-serif}
+.rola{overflow-x:auto;margin-top:12px;border:3px solid var(--tinta);border-radius:16px;background:#fff;color:var(--tinta)}
+.rola table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.rola th,.rola td{padding:10px 12px;text-align:left;white-space:nowrap}
+.rola thead th{background:#dfe8ff}.rola tbody tr+tr>*{border-top:1px solid #cfdcf5}
+.rola tr>:first-child{position:sticky;left:0;background:#fff;min-width:128px;max-width:42vw;white-space:normal}.rola thead tr>:first-child{background:#dfe8ff}
 .punir:not([open]){display:none}
 .punir{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:auto}
 .punir::backdrop{background:#0d1b45b3}
@@ -102,6 +111,8 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
    <button class="botao" data-aba="ban" aria-pressed="false">Banidos</button>
    <button class="botao" data-aba="mudo" aria-pressed="false">Silenciados</button>
    <button class="botao" data-aba="banir" aria-pressed="false">Punir por ID</button>
+   <button class="botao" data-aba="presente" aria-pressed="false">Enviar presente</button>
+   <button class="botao" data-aba="desemp" aria-pressed="false">Desempenho</button>
    <button class="botao" data-aba="log" aria-pressed="false">Registro</button>
   </nav>
   <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
@@ -121,6 +132,6 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  </form>
 </dialog>
 <footer><div class="miolo"><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
-<script type="module" src="admin.js?v=20"></script>
+<script type="module" src="admin.js?v=22"></script>
 </body>
 </html>

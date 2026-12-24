@@ -10,7 +10,7 @@ const NOMES_MOT = { xingamento: 'Xingamento', nome: 'Nome impróprio', foto: 'Fo
 const NOMES_ASS = { duvida: 'Dúvida', erro: 'Erro no jogo', conta: 'Minha conta', compra: 'Compra', denuncia: 'Aviso de jogador', outro: 'Outro' };
 
 /* erros com texto próprio para o painel */
-const ERROS_ADM = { voce: 'Essa é a sua conta. Você não pode punir a si mesmo.', motivo: 'Escreva o motivo, com pelo menos 3 letras.', horas: 'O servidor não aceitou esse tempo. Escolha outro.', dias: 'O servidor não aceitou esse tempo. Escolha outro.', falha: 'O servidor não conseguiu salvar. Tente de novo.' };
+const ERROS_ADM = { voce: 'Essa é a sua conta. Você não pode punir a si mesmo.', motivo: 'Escreva o motivo, com pelo menos 3 letras.', horas: 'O servidor não aceitou esse tempo. Escolha outro.', dias: 'O servidor não aceitou esse tempo. Escolha outro.', falha: 'O servidor não conseguiu salvar. Tente de novo.', tipo: 'Escolha diamantes ou moedas.', qtd: 'O servidor não aceitou essa quantidade.', pedido: 'Não deu certo. Atualize a página e tente de novo.' };
 const erroAdm = e => ERROS_ADM[e] || textoErro(e);
 
 /* cria elementos só com texto */
@@ -44,6 +44,8 @@ quandoMudarLogin(async u => {
 async function carregar() {
   lista.replaceChildren();
   if (aba === 'banir') { formBanir(); return; }
+  if (aba === 'presente') { await presentes(); return; }
+  if (aba === 'desemp') { await desempenho(); return; }
   aviso(av, 'enviando', 'Carregando...');
   const pedida = aba, r = await pedir('adm/lista', { tipo: pedida }, true);
   if (pedida !== aba) return; /* trocou de aba enquanto carregava */
@@ -177,7 +179,7 @@ function itemBan(x) {
 }
 function itemLog(x) {
   const c = caixa({});
-  c.append(el('div', 'cab', data(x.t) + ' · ' + x.acao), el('p', 'meta', [x.nome, x.alvo, x.acao === 'silenciou' ? 'tempo: ' + (tempo(HORAS, Number(x.horas)) || x.horas + ' h').toLowerCase() : x.acao === 'baniu' ? 'tempo: ' + (Number(x.dias) ? x.dias + ' dia(s)' : 'para sempre') : '', x.motivo ? 'motivo: ' + x.motivo : ''].filter(Boolean).join(' · ')));
+  c.append(el('div', 'cab', data(x.t) + ' · ' + x.acao), el('p', 'meta', [x.nome, x.alvo, x.qtd ? 'presente: ' + num(x.qtd) + ' ' + (x.tipo || '') : x.acao === 'silenciou' ? 'tempo: ' + (tempo(HORAS, Number(x.horas)) || x.horas + ' h').toLowerCase() : x.acao === 'baniu' ? 'tempo: ' + (Number(x.dias) ? x.dias + ' dia(s)' : 'para sempre') : '', x.motivo ? 'motivo: ' + x.motivo : ''].filter(Boolean).join(' · ')));
   return c;
 }
 function formBanir() {
@@ -186,4 +188,93 @@ function formBanir() {
   const vai = fn => () => { const v = inp.value.trim(); if (!v) { aviso(av, 'erro', textoErro('id')); return; } fn(v, ''); };
   c.append(lb, botao('Silenciar chat', vai(silenciar)), botao('Banir', vai(banir)));
   lista.append(c);
+}
+
+/* ===== desempenho dos celulares: só números somados pelo servidor, sem nome nem ID de ninguém ===== */
+const filtro = { dias: 30, versao: '' };
+const QUAL = { eco: 'Economia', 0: 'Baixa', 1: 'Média', 2: 'Alta', 3: 'Máxima' };
+const num = v => Number.isFinite(+v) ? (+v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '-';
+const nota = f => f < 25 ? ['n', 'pesado'] : f < 40 ? ['m', 'médio'] : ['v', 'liso'];
+function escolha(rotulo, itens, atual, muda) {
+  const l = el('label', '', rotulo), s = el('select');
+  for (const [v, tx] of itens) { const o = el('option', '', tx); o.value = String(v); s.append(o); }
+  s.value = String(atual); s.onchange = () => { muda(s.value); carregar(); }; l.append(s); return l;
+}
+function tabela(cab, linhas) {
+  const cx = el('div', 'rola'), tb = el('table'), h = el('tr'), th = el('thead'), bd = el('tbody'); cx.tabIndex = 0;
+  cab.forEach(c => { const x = el('th', '', c); x.scope = 'col'; h.append(x); }); th.append(h);
+  for (const l of linhas) { const r = el('tr'); l.forEach((c, i) => { const d = el(i ? 'td' : 'th'); if (!i) d.scope = 'row'; d.append(c instanceof Node ? c : document.createTextNode(String(c))); r.append(d); }); bd.append(r); }
+  tb.append(th, bd); cx.append(tb); return cx;
+}
+async function desempenho() {
+  aviso(av, 'enviando', 'Carregando...');
+  const r = await pedir('adm/desemp', { dias: filtro.dias, versao: filtro.versao }, true);
+  if (aba !== 'desemp') return;
+  if (!r.ok) { aviso(av, 'erro', r.erro === 'rede' ? 'O servidor não respondeu a essa aba. Confira se o index.js novo já subiu.' : erroAdm(r.erro)); return; }
+  aviso(av, '', ''); lista.replaceChildren();
+  const vs = r.versoes || []; if (filtro.versao && !vs.includes(filtro.versao)) vs.push(filtro.versao);
+  const f = el('div', 'filtros');
+  f.append(escolha('Período', [[7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias']], filtro.dias, v => { filtro.dias = Number(v); }),
+    escolha('Versão do jogo', [['', 'Todas'], ...vs.map(v => [v, v])], filtro.versao, v => { filtro.versao = v; }));
+  lista.append(f);
+  if (!r.total) { lista.append(el('p', 'vazio', 'Ainda não chegou nenhum dado. Só aparece quando alguém joga a versão 2.77 e toca em SIM.')); return; }
+  lista.append(el('p', 'meta', num(r.total) + (r.total === 1 ? ' partida enviada' : ' partidas enviadas') + ' por quem aceitou ajudar.'));
+  const selo = v => { const [c, tx] = nota(+v), e = el('span'); e.append(num(v) + ' ', el('span', 'tag ' + c, tx)); return e; };
+  const ms = [...(r.modelos || [])].sort((a, b) => a.fpsMed - b.fpsMed);
+  lista.append(el('h2', '', 'Celulares'), el('p', 'meta', 'Os mais pesados aparecem primeiro. Modelo com poucas partidas ainda não diz muito.'),
+    tabela(['Celular', 'FPS médio', 'Menor FPS', 'Travadas por partida', 'Partidas', 'Qualidade mais usada', 'RAM', 'Android', 'Chip gráfico', 'Processador'],
+      ms.map(m => [((m.marca || '') + ' ' + (m.modelo || '')).trim() || '-', selo(m.fpsMed), num(m.fpsMin), num(m.travMed), num(m.partidas), QUAL[m.qualidade] || m.qualidade || '-', num(m.ram) + ' GB', m.android || '-', m.gpu || '-', m.processador || '-'])));
+  lista.append(el('h2', '', 'Mapas'), tabela(['Mapa', 'FPS médio', 'Travadas por partida', 'Partidas'], (r.mapas || []).map(m => [m.mapa || '-', selo(m.fpsMed), num(m.travMed), num(m.partidas)])));
+  lista.append(el('h2', '', 'Erros mais comuns'));
+  if (!(r.erros || []).length) lista.append(el('p', 'vazio', 'Nenhum erro nesse período.'));
+  for (const e of r.erros || []) { const c = caixa({}); c.append(el('div', 'cab', num(e.vezes) + (e.vezes === 1 ? ' vez' : ' vezes')), el('div', 'tx', e.texto), el('p', 'meta', 'Versões: ' + (e.versoes || []).join(', ') + ' · Celulares: ' + (e.modelos || []).join(', '))); lista.append(c); }
+}
+
+/* ===== enviar presente ===== */
+const LIMITE = { diamantes: 1000, moedas: 50000 };
+const novoPedido = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+let ultimo = { chave: '', pedido: '' };
+async function presentes() {
+  const c = el('form', 'ficha'); c.noValidate = true;
+  const campo = (rot, tag, props) => { const l = el('label', '', rot), i = el(tag); Object.assign(i, props); l.append(i); return [l, i]; };
+  const [l1, id] = campo('ID do jogador (começa com L)', 'input', { type: 'text', maxLength: 12, placeholder: 'L4b9x2k', autocomplete: 'off' });
+  const fs = el('fieldset'), es = el('div', 'escolhas'); fs.append(el('legend', '', 'O que vai mandar?'), es);
+  chips(es, [['diamantes', 'Diamantes'], ['moedas', 'Moedas']], 'ptipo'); es.querySelector('input').checked = true;
+  const [l2, qtd] = campo('Quantidade', 'input', { type: 'text', inputMode: 'numeric', maxLength: 7, placeholder: '50', autocomplete: 'off' });
+  const dica = el('p', 'ajuda'), tipo = () => es.querySelector('input:checked').value;
+  const limite = () => { dica.textContent = 'De 1 até ' + num(LIMITE[tipo()]) + ' por presente.'; }; limite(); es.onchange = limite;
+  const [l3, msg] = campo('Mensagem (o jogador vê)', 'input', { type: 'text', maxLength: 120, placeholder: 'Presente da equipe Smash & Stash!' });
+  const pa = el('p', 'aviso'); pa.hidden = true; pa.setAttribute('role', 'status');
+  const b = el('button', 'botao ouro', 'Enviar presente'); b.type = 'submit';
+  c.append(l1, fs, l2, dica, l3, pa, b);
+  c.onsubmit = async e => {
+    e.preventDefault();
+    const alvo = id.value.trim(), q = qtd.value.replace(/[.\s]/g, ''), tp = tipo();
+    if (!ehId(alvo)) { aviso(pa, 'erro', textoErro('id')); return; }
+    if (!/^\d+$/.test(q) || Number(q) < 1 || Number(q) > LIMITE[tp]) { aviso(pa, 'erro', 'Escreva um número de 1 até ' + num(LIMITE[tp]) + '.'); return; }
+    if (!confirm('Mandar ' + num(q) + ' ' + tp + ' para o ID ' + alvo + '?')) return;
+    /* se a internet cair e a pessoa tentar de novo, vai o mesmo código: o servidor não manda duas vezes */
+    const chave = [alvo, tp, q, msg.value.trim()].join('|'); if (ultimo.chave !== chave) ultimo = { chave, pedido: novoPedido() };
+    b.disabled = true; aviso(pa, 'enviando', 'Enviando...');
+    const r = await pedir('adm/presente', { alvo, tipo: tp, qtd: Number(q), msg: msg.value.trim(), pedido: ultimo.pedido }, true);
+    b.disabled = false;
+    if (!r.ok) { aviso(pa, 'erro', r.erro === 'rede' ? 'Não foi possível confirmar o envio. Toque em enviar de novo: o presente não vai duplicado.' : erroAdm(r.erro)); return; }
+    ultimo = { chave: '', pedido: '' }; await carregar();
+    aviso(av, 'ok', num(r.qtd) + ' ' + r.tipo + ' para ' + (r.nome || r.alvo) + ' (' + r.alvo + '). ' + (r.repetido ? 'Esse presente já tinha sido enviado.' : 'Já está na caixa de mensagens.'));
+  };
+  const espera = el('div'); lista.append(c, el('h2', '', 'Ainda não pegos'), espera); aviso(av, 'enviando', 'Carregando...');
+  const r = await pedir('adm/lista', { tipo: 'presente' }, true);
+  if (!espera.isConnected) return;
+  if (!r.ok) { aviso(av, 'erro', erroAdm(r.erro)); return; }
+  aviso(av, '', '');
+  if (!r.L.length) espera.append(el('p', 'vazio', 'Nenhum presente esperando.'));
+  for (const x of r.L) {
+    const i = caixa({}), ac = el('div', 'acoes');
+    i.append(el('div', 'cab', num(x.qtd) + ' ' + x.tipo + ' para ' + (x.nome || 'Jogador') + ' (' + x.alvo + ')'), el('p', 'meta', 'Enviado em ' + data(x.t)), el('div', 'tx', x.msg));
+    ac.append(botao('Cancelar presente', async () => {
+      const mot = prompt('Por que cancelar? (fica no registro)', 'Enviei errado'); if (mot === null) return;
+      if (!confirm('Cancelar esse presente de ' + (x.nome || x.alvo) + '?')) return;
+      await acao('adm/apaga', { k: x.k, motivo: mot }, 'Presente cancelado.');
+    })); i.append(ac); espera.append(i);
+  }
 }
