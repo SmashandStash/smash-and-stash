@@ -68,6 +68,16 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
 .tag{display:inline-block;padding:1px 10px;border-radius:999px;background:#dfe8ff;font-size:14px}
 .tag.v{background:#c9f5d6}.tag.n{background:#ffe0e0}
 .texto .item .acoes a.botao{color:#fff}
+.punir:not([open]){display:none}
+.punir{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:auto}
+.punir::backdrop{background:#0d1b45b3}
+.punir form{display:grid;gap:16px;position:relative}
+.punir h2{padding-right:52px;font-size:30px;text-shadow:0 3px 0 var(--tinta)}
+.punir .fecha{position:absolute;top:0;right:0;width:44px;height:44px;border:3px solid var(--tinta);border-radius:14px;color:#fff;background:#0d1b4580;font-size:24px;line-height:1;cursor:pointer}
+.punir .escolhas label:has(:checked){color:var(--tinta);background:var(--ouro)}
+.prontos{display:flex;flex-wrap:wrap;gap:8px}
+.prontos button{min-height:44px;padding:6px 14px;border:2px solid #ffffff80;border-radius:999px;color:#fff;background:none;font:700 15px/1.2 Nunito,sans-serif;cursor:pointer}
+.prontos button:hover{background:#0d1b4570}
 .vazio{padding:16px;text-align:center;font-weight:800;color:var(--azul-esc)}
 </style>
 </head>
@@ -90,14 +100,27 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
    <button class="botao" data-aba="jogo" aria-pressed="false">Denúncias do jogo</button>
    <button class="botao" data-aba="sac" aria-pressed="false">Fale conosco</button>
    <button class="botao" data-aba="ban" aria-pressed="false">Banidos</button>
-   <button class="botao" data-aba="banir" aria-pressed="false">Banir por ID</button>
+   <button class="botao" data-aba="mudo" aria-pressed="false">Silenciados</button>
+   <button class="botao" data-aba="banir" aria-pressed="false">Punir por ID</button>
    <button class="botao" data-aba="log" aria-pressed="false">Registro</button>
   </nav>
   <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
   <div id="lista"></div>
  </section>
 </main>
+<dialog class="ficha punir" id="punir" aria-labelledby="punirT">
+ <form id="punirForm" novalidate>
+  <h2 id="punirT"></h2>
+  <button class="fecha" type="button" id="punirSai" aria-label="Fechar">×</button>
+  <p><b id="punirQuem"></b><br><span id="punirOque"></span></p>
+  <fieldset><legend>Por quanto tempo?</legend><div class="escolhas" id="punirTempo"></div></fieldset>
+  <label>Motivo (o jogador vê)<input type="text" id="punirMotivo" maxlength="120" placeholder="Toque em um abaixo ou escreva"></label>
+  <div class="prontos" id="punirProntos"></div>
+  <p class="aviso" id="punirAviso" role="status" aria-live="polite" hidden></p>
+  <button class="botao ouro" type="submit" id="punirVai"></button>
+ </form>
+</dialog>
 <footer><div class="miolo"><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
-<script type="module" src="admin.js?v=19"></script>
+<script type="module" src="admin.js?v=20"></script>
 </body>
 </html>
