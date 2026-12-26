@@ -51,7 +51,7 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <p>O jogo é para pessoas de <strong>13 anos ou mais</strong>, porque tem chat e foto de perfil entre jogadores.</p>
 
  <h2>2. Jogar como convidado</h2>
- <p>Sem login, todo o seu progresso fica só no celular. Nada é enviado para os nossos serviços na nuvem. Nas partidas com amigos no mesmo Wi-Fi, os celulares trocam dados direto entre si, como explicado no item 5.</p>
+ <p>Sem login, todo o seu progresso fica só no celular. Nada é enviado para os nossos serviços na nuvem. Jogando contra bots, a partida acontece só no seu celular.</p>
 
  <h2>3. Entrar com o Google (opcional)</h2>
  <p>O login usa o Firebase Authentication, do Google. Se você entrar, recebemos o identificador (ID), o e-mail, o nome e a foto da sua conta Google. A sua senha nunca passa pelo jogo, e o jogo não acessa seus e-mails, contatos ou arquivos.</p>
@@ -61,19 +61,18 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <h3>No Google Firebase</h3>
  <ul><li><strong>Seu progresso:</strong> nome no jogo, ID do jogador, moedas, diamantes, troféus, heróis, visuais, barcos, configurações dos botões na tela, lista de amigos e lista de bloqueados. Outros jogadores não têm acesso a esses dados.</li><li><strong>Registro das suas partidas:</strong> usado para os bots do jogo aprenderem a jogar melhor.</li><li><strong>Sua foto de perfil,</strong> se você escolher uma da galeria.</li><li><strong>Seu perfil público:</strong> nome no jogo, ícone de herói, troféus e ID do jogador. Aparece na busca de amigos para qualquer jogador que entrou com o Google. A foto da galeria não aparece na busca, mas pode aparecer no ranking (item 5).</li><li><strong>Compras,</strong> se você fizer alguma: o código da compra e o pacote comprado.</li><li><strong>Denúncias feitas dentro do jogo:</strong> veja o item 7.</li><li><strong>Silenciamentos, suspensões e banimentos:</strong> ID do jogador, identificador da conta Google, nome, motivo, início e fim.</li></ul>
  <h3>No servidor online, na Cloudflare</h3>
- <p>O servidor é usado para jogar pela internet, mostrar amigos online, enviar convites, entregar conversas entre amigos e manter o chat global.</p>
+ <p>As partidas online acontecem no servidor do jogo. Durante a partida, ele recebe os comandos de cada jogador, como andar, atacar e usar habilidade, e envia o estado do jogo para todos. O servidor também é usado para mostrar amigos online, enviar convites, entregar conversas entre amigos e manter o chat global.</p>
  <p>Fica guardado:</p>
  <ul><li>a ligação entre o ID do jogador e a conta Google, para ninguém usar o ID de outra pessoa;</li><li>as últimas 40 mensagens do chat global, com ID, nome, ícone, troféus, texto e hora. As mais antigas são apagadas automaticamente.</li><li>o chat das salas e partidas, com ID, nome, texto, hora e se foi para o time ou para todos, por 30 dias (item 6);</li><li>os presentes de diamantes ou moedas: ID do jogador, identificador da conta, nome no jogo, quantidade e mensagem. Ficam até você pegar o presente no jogo. Depois, guardamos por 30 dias só uma confirmação, sem a mensagem, e por até 1 ano um código que evita presente repetido;</li><li>os silenciamentos, com os mesmos dados que ficam no Firebase, para bloquear o chat. São apagados do servidor em até 1 dia depois de acabar;</li><li>as denúncias feitas pelo site e o registro da moderação (item 7);</li><li>as mensagens do Fale conosco (item 14).</li></ul>
  <p>Não fica guardado, só passa pelo servidor:</p>
- <ul><li>as partidas e a foto enviada para quem está na mesma sala;</li><li>as conversas particulares entre amigos;</li><li>o aviso de que você está online e sua lista de amigos, usados só enquanto você está conectado.</li></ul>
+ <ul><li>os comandos e as posições de cada partida;</li><li>a foto enviada para quem está na mesma sala;</li><li>as conversas particulares entre amigos;</li><li>o aviso de que você está online e sua lista de amigos, usados só enquanto você está conectado.</li></ul>
  <p>O Google e a Cloudflare podem registrar dados técnicos da conexão, como o endereço IP, e podem usar servidores fora do Brasil. Veja a <a href="https://firebase.google.com/support/privacy">página de privacidade do Firebase</a> e a <a href="https://www.cloudflare.com/privacypolicy/">política de privacidade da Cloudflare</a>.</p>
 
  <h2>5. O que os outros jogadores veem</h2>
- <p>Quem está na mesma sala ou partida, pela internet ou pelo Wi-Fi, pode receber:</p>
+ <p>Quem está na mesma sala ou partida pode receber:</p>
  <ul><li>seu nome no jogo, seu ID de jogador e seus troféus;</li><li>seu herói, visual, ícone ou insígnia;</li><li>a foto que você escolheu da galeria, se estiver usando uma;</li><li>as mensagens que você escrever no chat;</li><li>posição dos personagens, ações e placar da partida.</li></ul>
  <p>No <strong>chat global</strong>, todos os jogadores online veem seu nome, ícone, troféus e mensagens. A foto da galeria não aparece nele.</p>
  <p>No <strong>ranking</strong>, os 100 jogadores com mais troféus aparecem para os outros jogadores com nome no jogo, foto ou ícone do perfil e troféus. Se você usa uma foto da galeria e não quer que ela apareça ali, troque por um ícone do jogo no Perfil.</p>
- <p>No <strong>Wi-Fi (LAN)</strong>, os celulares conversam direto entre si e usam o endereço de rede local (IP) uns dos outros para se encontrar e se conectar. Veja a proteção dessa conexão no item 13.</p>
  <p>Quem jogou com você pode manter seu nome, seus troféus e sua foto ou ícone na lista de amigos do próprio aparelho. Não conseguimos apagar o que está no celular de outra pessoa. Por isso, só use uma foto que você se sinta bem em mostrar.</p>
 
  <h2>6. Foto, músicas e chat</h2>
@@ -81,7 +80,7 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <p><strong>Músicas (opcional).</strong> Você pode escolher músicas do seu aparelho para tocar durante o jogo. Elas ficam só no seu celular. Não vão para a nuvem nem para outros jogadores.</p>
  <h3>Como funciona cada chat</h3>
  <p>As mensagens passam por um filtro automático de palavrões e ofensas. Você pode denunciar ou bloquear qualquer jogador.</p>
- <ul><li><strong>Chat global:</strong> todos os jogadores online podem ler. O servidor guarda só as últimas 40 mensagens.</li><li><strong>Chat das salas e partidas:</strong> quem está na sala ou no time lê. Uma cópia fica guardada no nosso servidor na Cloudflare, para a moderação poder analisar denúncias. Só o desenvolvedor tem acesso a essa cópia, e ela é apagada automaticamente depois de 30 dias. Partidas só contra bots ou no Wi-Fi sem internet não são registradas.</li><li><strong>Conversa particular:</strong> só funciona entre dois jogadores que se adicionaram como amigos. Ela passa pelo servidor da Cloudflare apenas para ser entregue e não fica guardada nele. O desenvolvedor não tem acesso. As últimas 60 mensagens com cada amigo ficam salvas nos celulares das duas pessoas. Se uma delas denunciar a conversa, as mensagens vão junto na denúncia.</li></ul>
+ <ul><li><strong>Chat global:</strong> todos os jogadores online podem ler. O servidor guarda só as últimas 40 mensagens.</li><li><strong>Chat das salas e partidas:</strong> quem está na sala ou no time lê. Uma cópia fica guardada no nosso servidor na Cloudflare, para a moderação poder analisar denúncias. Só o desenvolvedor tem acesso a essa cópia, e ela é apagada automaticamente depois de 30 dias. Partidas offline contra bots não são registradas.</li><li><strong>Conversa particular:</strong> só funciona entre dois jogadores que se adicionaram como amigos. Ela passa pelo servidor da Cloudflare apenas para ser entregue e não fica guardada nele. O desenvolvedor não tem acesso. As últimas 60 mensagens com cada amigo ficam salvas nos celulares das duas pessoas. Se uma delas denunciar a conversa, as mensagens vão junto na denúncia.</li></ul>
 
  <h2>7. Denúncias</h2>
  <h3>Feitas dentro do jogo</h3>
@@ -108,8 +107,7 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <h2>9. Permissões do Android</h2>
  <dl class="permissoes">
   <div><dt>INTERNET e ACCESS_NETWORK_STATE</dt><dd>Para o login, a nuvem, o modo online e a verificação da conexão.</dd></div>
-  <div><dt>ACCESS_WIFI_STATE e CHANGE_WIFI_MULTICAST_STATE</dt><dd>Para encontrar outros celulares no mesmo Wi-Fi.</dd></div>
-  <div><dt>WAKE_LOCK</dt><dd>Para a conexão não cair no meio da partida.</dd></div>
+  <div><dt>WAKE_LOCK</dt><dd>Para o celular ficar ativo e a conexão não cair no meio da partida.</dd></div>
  </dl>
  <p style="margin-top:14px">O jogo não usa câmera, microfone, localização nem contatos, e não tem acesso geral aos seus arquivos. Para a foto e as músicas, ele abre o seletor do próprio Android, que entrega só o que você escolher.</p>
 
@@ -133,8 +131,7 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <p>Os dados da conta ficam guardados enquanto ela existir ou até você pedir a exclusão. Os presentes ficam guardados até você pegar, e a confirmação de que foram pegos fica por 30 dias. A confirmação de uma compra pode ser mantida pelo tempo necessário para evitar fraude, resolver reembolsos e cumprir a lei. O chat global mantém só as últimas 40 mensagens, e o chat de salas e partidas é apagado depois de 30 dias. Os dados de desempenho são apagados depois de 90 dias. As mensagens do Fale conosco e os pedidos de vaga são apagados depois de 180 dias. As denúncias feitas pelo site seguem os prazos do item 7. O registro de silenciamento, suspensão ou banimento fica guardado enquanto for necessário para a punição valer, mesmo se a conta for excluída. O motivo e o fim do silenciamento ficam também no celular do jogador, para mostrar o aviso.</p>
 
  <h2>13. Segurança</h2>
- <p>O login é feito pelo próprio Google. As regras do banco de dados deixam cada jogador acessar só os próprios dados, com exceção do perfil público, e o servidor online exige o login. Nenhum sistema é totalmente livre de falhas. Pela internet, a conexão é sempre criptografada. Nas partidas por Wi-Fi local, a partir da versão 2.86 do jogo, tudo o que os celulares trocam entre si na sala e na partida (nome, foto, ID, troféus, chat e dados da partida) também é criptografado, com uma chave nova a cada conexão.</p>
- <p>A única parte aberta no Wi-Fi é o aviso que os celulares usam para se encontrar na rede. Ele leva só um nome genérico, como “Sala 4821”, um código aleatório que muda cada vez que o jogo abre, a versão do jogo e se o celular está no menu, na sala ou jogando. Seu nome, sua foto, seu ID e seus troféus só são enviados depois que a conexão criptografada abre. A criptografia protege os dados de quem está fora da sala: quem joga com você continua vendo seu nome, sua foto e suas mensagens. Por isso, prefira jogar com pessoas que você conhece.</p>
+ <p>O login é feito pelo próprio Google. As regras do banco de dados deixam cada jogador acessar só os próprios dados, com exceção do perfil público, e o servidor online exige o login. Nenhum sistema é totalmente livre de falhas. A conexão do jogo com os nossos serviços é sempre criptografada (HTTPS/WSS). As partidas com outras pessoas passam pelo nosso servidor, e os celulares não se conectam direto uns aos outros.</p>
 
  <h2>14. Quando você nos escreve ou participa do beta</h2>
 <h3 id="fale-conosco">Fale conosco</h3>
