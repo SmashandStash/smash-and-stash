@@ -219,21 +219,64 @@
     }
     tinta.globalAlpha = 1; tinta.globalCompositeOperation = "source-over";
   }
-  let conta = 0;
+  let conta = 0, liso = null;
   function anda() {
-    clearInterval(bicho); bicho = 0; pinta(); if (!visivel || CALMO || document.hidden) return;
+    clearInterval(bicho); bicho = 0; if (liso) { liso(); return; } pinta(); if (!visivel || CALMO && !falando || document.hidden) return;
     bicho = setInterval(() => { if (!falando && ++conta % 3 && !antes) return; if (!falando) quadro = (quadro + 1) % 30; pinta(); }, 37);
   }
-  function abre(n) { boca += Math.max(-2, Math.min(2, n - boca)); }
-  function comecaFala() { if (CALMO) return; falando = true; desde = performance.now(); boca = 0; anda(); }
-  /* volume da voz a cada 30 ms, em 4 aberturas de boca */
+  let alvo = 0; function abre(n) { alvo = n; const k = Math.round(n * 3); boca += Math.max(-2, Math.min(2, k - boca)); }
+  function mexe() { clearInterval(passo); passo = setInterval(() => { abre([.6, 1, .3, .7, 0, .9, .4][Math.floor(performance.now() % 1000 / 1000 * 7)]); }, 70); }
+  function comecaFala() { falando = true; desde = performance.now(); boca = alvo = 0; anda(); }
+  /* ===== Chip a 60 quadros por segundo: vídeos com a transparência ao lado e as bocas embaixo, juntados no WebGL.
+     Se o aparelho não deixar, continua nas folhas de imagem ===== */
+  const BX = [126, 218, 136, 110, 896, 704]; let ligou = false;
+  async function ligaLiso() {
+    if (ligou) return; ligou = true;
+    try {
+      const tela = document.createElement("canvas"); tela.width = 444; tela.height = 592; tela.className = "chip liso"; tela.setAttribute("aria-hidden", "true");
+      const g = tela.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" }); if (!g) throw 0;
+      const [bx, by, bw, bh, LW, LH] = BX, sh = (t, c) => { const o = g.createShader(t); g.shaderSource(o, c); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw 0; return o; }, pr = g.createProgram();
+      g.attachShader(pr, sh(g.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+      g.attachShader(pr, sh(g.FRAGMENT_SHADER, "precision highp float;varying vec2 v;uniform sampler2D A,B;uniform float k,o;const vec2 L=vec2(" + LW + ".," + LH + ".);const vec4 R=vec4(" + bx + ".," + by + ".," + bw + ".," + bh + ".);" +
+        "vec4 pega(sampler2D t,vec2 q){vec2 c=clamp(q,vec2(1.),vec2(443.,591.));return vec4(texture2D(t,c/L).rgb,smoothstep(.02,.98,texture2D(t,(c+vec2(444.,0.))/L).r));}" +
+        "void main(){vec2 q=v*vec2(444.,592.);vec4 a=pega(A,q),b=pega(B,q);vec2 d=q-R.xy;" +
+        "if(o>.01&&d.x>2.&&d.y>2.&&d.x<R.z-2.&&d.y<R.w-2.){float n=o*4.,i=floor(min(n,3.999)),f=smoothstep(.25,.75,n-i);vec3 u=i<.5?b.rgb:texture2D(B,(vec2((i-1.)*R.z,592.)+d)/L).rgb,w=texture2D(B,(vec2(i*R.z,592.)+d)/L).rgb;b.rgb=mix(u,w,f);}" +
+        "vec4 c=mix(a,b,k);gl_FragColor=vec4(min(c.rgb,vec3(c.a)),c.a);}"));
+      g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw 0; g.useProgram(pr);
+      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(pr, 0, "p"); g.vertexAttribPointer(g.getAttribLocation(pr, "p"), 2, g.FLOAT, false, 0, 0); g.enableVertexAttribArray(g.getAttribLocation(pr, "p"));
+      const U = n => g.getUniformLocation(pr, n); g.uniform1i(U("A"), 0); g.uniform1i(U("B"), 1); const uk = U("k"), uo = U("o");
+      const F = await Promise.all(["ler", "conta", "fala"].map(async n => {
+        const b = await fetch("chip-" + n + ".mp4?v=45"); if (!b.ok) throw 0; const e = document.createElement("video"); e.muted = true; e.defaultMuted = true; e.loop = true; e.playsInline = true; e.setAttribute("playsinline", ""); e.setAttribute("muted", ""); e.preload = "auto";
+        const pronto = new Promise((ok, no) => { e.onloadeddata = ok; e.onerror = no; setTimeout(no, 15000); }); e.src = URL.createObjectURL(await b.blob()); e.load(); await pronto;
+        const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [a, z] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, a, z);
+        const f = { e, t, tem: false, novo: true }, avisa = () => { f.novo = true; e.requestVideoFrameCallback(avisa); }; f.rvfc = !!e.requestVideoFrameCallback; if (f.rvfc) e.requestVideoFrameCallback(avisa); return f;
+      }));
+      await F[0].e.play(); F[0].e.pause(); /* se o aparelho proibir vídeo sozinho, cai na reserva aqui */
+      const sobe = (f, u) => { g.activeTexture(u ? g.TEXTURE1 : g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, f.t); if (f.e.readyState >= 2 && (f.novo || !f.rvfc || !f.tem)) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, f.e); f.tem = true; f.novo = false; } return f.tem; };
+      let mistura = 0, atual = 1, abriu = 0, antesT = 0, pedido = 0, viu = false, corta = false;
+      const quadroLiso = t => {
+        pedido = 0; const dt = Math.min(60, t - (antesT || t)); antesT = t;
+        const quer = falando ? aba + 1 : 0; if (quer && quer !== atual && mistura < .02) atual = quer;
+        const rumo = quer && quer === atual ? 1 : 0; mistura = rumo > mistura ? Math.min(1, mistura + dt / 320) : Math.max(0, mistura - dt / 320);
+        abriu += (alvo - abriu) * (1 - Math.exp(-dt / (alvo > abriu ? 28 : 45)));
+        F.forEach((f, i) => { const usa = i === 0 ? mistura < 1 && !CALMO : i === atual && (mistura > 0 || rumo); if (usa && f.e.paused) { if (i && mistura === 0) f.e.currentTime = 0; f.e.play().catch(() => {}); } else if (!usa && !f.e.paused) f.e.pause(); });
+        const a = sobe(F[0], 0), b = sobe(F[atual], 1), k = mistura * mistura * (3 - 2 * mistura);
+        if (a) { g.uniform1f(uk, b ? k : 0); g.uniform1f(uo, abriu * k); g.drawArrays(g.TRIANGLES, 0, 3); if (!viu) { viu = true; tela.style.visibility = "visible"; chip.style.opacity = 0; } }
+        if (visivel && !document.hidden && (!CALMO || falando || mistura > 0 || !viu)) pedido = requestAnimationFrame(quadroLiso); else F.forEach(f => f.e.pause());
+      };
+      tela.addEventListener("webglcontextlost", () => { liso = null; tela.remove(); chip.style.opacity = ""; F.forEach(f => f.e.pause()); [0, 1, 2, 3, 4].forEach(n => busca(n, 0)); anda(); });
+      chip.after(tela); liso = () => { if (!pedido) { antesT = 0; pedido = requestAnimationFrame(quadroLiso); } }; anda();
+    } catch (e) { liso = null; [1, 2, 3, 4].forEach(n => busca(n, 0)); }
+  }
+
+  /* volume da voz a cada 30 ms, de 0 (boca fechada) a 1 (toda aberta) */
   async function mede(b) {
     const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C) return null;
     const a = await new Promise((ok, no) => { const p = new C(1, 1, 22050).decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); });
     const x = a.getChannelData(0), w = Math.round(a.sampleRate * .03), L = [];
     for (let i = 0; i < x.length; i += w) { let t = 0, m = Math.min(w, x.length - i); for (let k = 0; k < m; k++) t += x[i + k] * x[i + k]; L.push(Math.sqrt(t / m)); }
     const o = L.slice().sort((p, q) => p - q), top = o[Math.floor(o.length * .92)] || 1;
-    return L.map(v => { v /= top; return v < .1 ? 0 : v < .36 ? 1 : v < .7 ? 2 : 3; });
+    return L.map(v => { v = v / top; return v < .1 ? 0 : Math.min(1, Math.pow((v - .1) / .75, .75)); });
   }
   const veste = anda;
 
@@ -241,7 +284,7 @@
   const palavras = () => [...$("texto").children];
   const acende = n => palavras().forEach((s, i) => { s.className = i < n ? "lida" : i === n ? "agora" : ""; });
   function para(fim) {
-    vez++; clearTimeout(relogio); if (fala && lendo) fala.cancel(); if (!som.paused) som.pause(); clearInterval(passo); lendo = falando = false; boca = 0;
+    vez++; clearTimeout(relogio); if (fala && lendo) fala.cancel(); if (!som.paused) som.pause(); clearInterval(passo); lendo = falando = false; boca = alvo = 0;
     palavras().forEach(s => { s.className = ""; }); cx.classList.remove("lendo"); $("ouvir-t").textContent = "Ouvir o Chip"; $("ouvir").setAttribute("aria-pressed", "false"); anda();
   }
   function corre(v, de, ritmo, fim) { /* sem aviso da voz, segue pelo tamanho das palavras */
@@ -249,7 +292,7 @@
     const vai = () => { if (v !== vez) return; if (i >= L.length) { fim(); return; } acende(i); const p = L[i++].textContent; relogio = setTimeout(vai, (p.length * 52 + (/[.!?]$/.test(p) ? 330 : /[,;:]$/.test(p) ? 180 : 70)) * ritmo); };
     vai();
   }
-  function comeca() { if (jaLeu || CALMO) return; jaLeu = true; para(); const v = vez; lendo = true; cx.classList.add("lendo"); anda(); corre(v, 0, 1, () => para()); }
+  function comeca() { if (jaLeu || CALMO) return; jaLeu = true; para(); const v = vez; lendo = true; cx.classList.add("lendo"); comecaFala(); mexe(); corre(v, 0, 1, () => para()); }
 
   /* ===== áudio do Chip ===== */
   function solta() { faixas.forEach(u => u && URL.revokeObjectURL(u)); faixas = [null, null]; volumes = [null, null]; pedido = null; }
@@ -271,7 +314,7 @@
     const T = VOZ[qual][n ? 6 : 3]; som.src = faixas[n]; som.onended = () => { if (v === vez) { para(); cx.classList.remove("voz"); } }; som.onerror = reserva;
     try { await som.play(); } catch (e) { if (v === vez && e.name !== "AbortError") reserva(); return; }
     if (v !== vez) return; comecaFala(); let ult = -2;
-    passo = setInterval(() => { const E = volumes[n], agora = som.currentTime; abre(E ? E[Math.floor((agora + .03) / .03)] || 0 : agora % .3 < .17 ? 2 : 0); const t = som.currentTime + .04; let i = -1; while (i + 1 < T.length && T[i + 1] <= t) i++; if (n === 0 && t > VOZ[qual][7]) i = T.length; if (i !== ult) { ult = i; acende(i); } }, 40);
+    passo = setInterval(() => { const E = volumes[n], agora = som.currentTime; abre(E ? E[Math.floor((agora + .03) / .03)] || 0 : agora % .3 < .17 ? .7 : 0); const t = som.currentTime + .04; let i = -1; while (i + 1 < T.length && T[i + 1] <= t) i++; if (n === 0 && t > VOZ[qual][7]) i = T.length; if (i !== ult) { ult = i; acende(i); } }, 40);
   }
 
   /* ===== reserva: voz do aparelho ===== */
@@ -286,7 +329,7 @@
     u.lang = vz ? vz.lang : "pt-BR"; if (vz) u.voice = vz; u.rate = .95; u.pitch = 1;
     let avisou = false; const L = palavras(), ini = []; let c = 0; L.forEach(s => { ini.push(c); c += s.textContent.length + 1; });
     const fim = () => { if (v === vez) { para(); cx.classList.remove("voz"); } };
-    u.onstart = () => { if (v !== vez) return; relogio = setTimeout(() => { if (!avisou && v === vez) corre(v, 1, 1.05, () => acende(L.length)); }, 700); acende(0); comecaFala(); clearInterval(passo); passo = setInterval(() => { const a = performance.now() % 1000 / 1000; abre([2, 3, 1, 2, 0, 3, 1][Math.floor(a * 7)]); }, 70); };
+    u.onstart = () => { if (v !== vez) return; relogio = setTimeout(() => { if (!avisou && v === vez) corre(v, 1, 1.05, () => acende(L.length)); }, 700); acende(0); comecaFala(); mexe(); };
     u.onboundary = e => { if (v !== vez || (e.name && e.name !== "word")) return; if (!avisou) { avisou = true; clearTimeout(relogio); } let i = 0; while (i + 1 < ini.length && ini[i + 1] <= e.charIndex) i++; acende(e.charIndex >= c - 1 ? L.length : i); };
     u.onend = fim; u.onerror = e => { if (v === vez) { if (e.error !== "canceled" && e.error !== "interrupted") diz("Não consegui tocar a voz agora. Tente de novo."); fim(); } };
     lendo = true; cx.classList.add("lendo", "voz"); $("ouvir-t").textContent = "Parar"; $("ouvir").setAttribute("aria-pressed", "true"); anda();
@@ -308,5 +351,5 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) para(); else confere(); anda(); });
   addEventListener("pagehide", () => { if (fala) fala.cancel(); som.pause(); });
   new IntersectionObserver((L, o) => { if (L.some(x => x.isIntersecting)) { busca(0, 0); o.disconnect(); } }, { rootMargin: "900px 0px" }).observe(cx);
-  new IntersectionObserver(L => { const e = L[L.length - 1].isIntersecting; if (e === visivel) return; visivel = e; document.documentElement.classList.toggle("na-palavra", e); anda(); if (e) { [1, 2, 3, 4].forEach(n => busca(n, 0)); prepara(); comeca(); } else if (lendo) { para(); cx.classList.remove("voz"); } }, { threshold: .3 }).observe($("cena"));
+  new IntersectionObserver(L => { const e = L[L.length - 1].isIntersecting; if (e === visivel) return; visivel = e; document.documentElement.classList.toggle("na-palavra", e); anda(); if (e) { ligaLiso(); prepara(); comeca(); } else if (lendo) { para(); cx.classList.remove("voz"); } }, { threshold: .3 }).observe($("cena"));
 })();
