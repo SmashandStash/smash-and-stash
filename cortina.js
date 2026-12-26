@@ -5,7 +5,7 @@
   const pega = () => { try { const v = sessionStorage.getItem(CHAVE); sessionStorage.removeItem(CHAVE); return v && Date.now() - v < 15000; } catch (e) { return false; } };
   const base = new URL("./", document.currentScript.src).href;
   let pano = null;
-  const cria = classe => { if (pano) pano.remove(); pano = document.createElement("div"); pano.className = "cortina " + classe + (calmo ? " suave" : ""); pano.setAttribute("aria-hidden", "true"); pano.innerHTML = '<i></i><img src="' + base + 'logo.webp" alt="" width="1000" height="505">'; raiz.append(pano); return pano; };
+  const cria = classe => { if (pano) pano.remove(); pano = document.createElement("div"); pano.className = "cortina " + classe + (calmo ? " suave" : ""); pano.setAttribute("aria-hidden", "true"); pano.innerHTML = '<i></i><img src="' + base + 'logo-completo.webp" alt="" width="1000" height="762">'; raiz.append(pano); return pano; };
   const tira = () => { if (pano) { pano.remove(); pano = null; } };
   const recarregou = (performance.getEntriesByType("navigation")[0] || {}).type === "reload";
   if (pega() || recarregou) { // chegou por um link do próprio site, ou recarregou: começa coberto e abre

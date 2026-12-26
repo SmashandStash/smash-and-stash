@@ -12,15 +12,15 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://smashandstash.github.io/smash-and-stash/">
-<meta property="og:image" content="https://smashandstash.github.io/smash-and-stash/compartilhar.jpg">
+<meta property="og:image" content="https://smashandstash.github.io/smash-and-stash/compartilhar.jpg?v=35">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Smash & Stash: Village Battle", "alternateName": ["Smash and Stash", "Smash & Stash"], "url": "https://smashandstash.github.io/smash-and-stash/", "image": "https://smashandstash.github.io/smash-and-stash/compartilhar.jpg", "description": "Jogo de batalha de vilas 5 contra 5 para Android, online e grátis. Corte árvores, quebre pedras, construa com seu time e derrube a prefeitura inimiga. Conheça os 9 heróis.", "inLanguage": "pt-BR", "gamePlatform": "Android", "operatingSystem": "Android 7.0 ou superior", "applicationCategory": "GameApplication", "playMode": ["MultiPlayer", "SinglePlayer"], "author": {"@type": "Person", "name": "Lucas (Taka)"}}</script>
 <meta name="theme-color" content="#2f9cf0">
 <link rel="icon" href="icone.png">
-<link rel="stylesheet" href="estilo.css?v=31">
-<script src="cortina.js?v=31"></script>
+<link rel="stylesheet" href="estilo.css?v=35">
+<script src="cortina.js?v=35"></script>
 <link rel="preload" href="lilita.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fundo-dia.webp" as="image">
 <style>.herois.perto{--fundo:url(fundo-tarde.webp)}.beta.perto{--fundo:url(fundo-noite.webp)}</style>
@@ -69,7 +69,9 @@ html{scroll-padding-top:84px}
 .barra{position:fixed;inset:0 0 auto;z-index:40;color:#fff;transition:background .25s,box-shadow .25s}
 .barra .dentro{display:flex;align-items:center;gap:8px;width:min(1240px,100% - 24px);height:68px;margin-inline:auto}
 .barra .marca{margin-right:auto;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .25s,transform .25s,visibility .25s}
-.barra .marca img{width:104px}
+.barra .marca{display:flex;align-items:center;gap:6px}.barra .marca img{width:104px}.barra .marca .vb{width:78px}
+@media(min-width:1000px) and (max-width:1180px){.barra .marca img{width:84px}.barra .marca .vb{width:62px}}
+@media(max-width:400px){.barra .marca{gap:4px}.barra .marca img{width:80px}.barra .marca .vb{width:60px}}
 .barra.cheia{background:#14347f;box-shadow:0 4px 0 var(--ouro),0 8px 0 var(--tinta)}
 .barra.cheia .marca{opacity:1;visibility:visible;transform:none}
 .barra nav{display:flex;gap:2px}
@@ -96,7 +98,7 @@ html{scroll-padding-top:84px}
 }
 </style>
 <div class="barra" id="barra"><div class="dentro">
- <a class="marca" href="#topo" aria-label="Voltar ao topo"><img src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"></a>
+ <a class="marca" href="#topo" aria-label="Voltar ao topo"><img src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"><img class="vb" src="selo.webp" width="600" height="389" alt="Village Battle"></a>
  <nav id="menu" aria-label="Menu"><a href="#video">Vídeo</a><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#duvidas">Dúvidas</a><button type="button" id="conta-abre">Entrar</button></nav>
  <a class="botao ouro" data-beta href="#beta">Jogar o beta</a>
  <button class="abre" id="abre" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>
@@ -550,7 +552,7 @@ html{scroll-padding-top:84px}
    <details><summary>Vai rodar no meu celular?</summary><p>Você precisa de Android 7.0 ou mais novo. O jogo tem cerca de 62 MB para baixar. Ainda estamos testando em vários aparelhos: se ficar lento, vá em Configurações e escolha a qualidade gráfica Leve, Baixo ou Médio. Depois conte para a gente qual é o seu celular.</p></details>
    <details><summary>E se faltar gente para a partida online?</summary><p>A sala espera 30 segundos. Depois, bots completam os dois times, e a partida começa em 5 contra 5.</p></details>
    <details><summary>Como libero os outros heróis?</summary><p>Chip, Atlas, Bjorn e Diana já vêm liberados. Os outros pedem uma quantidade de troféus e são comprados com moedas do jogo. Toque em cada um na <a href="#herois">lista de heróis</a> para ver quanto custa.</p></details>
-   <details><summary>Como entro no teste?</summary><p><a data-vaga href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash&amp;body=Oi%2C%20Lucas%21%0D%0A%0D%0AQuero%20ajudar%20a%20testar%20o%20Smash%20%26%20Stash%3A%20Village%20Battle.%0D%0A%0D%0AMinha%20conta%20Google%20da%20Play%20Store%3A%20%0D%0AMeu%20celular%3A%20%0D%0A%0D%0APode%20me%20mandar%20o%20link%20do%20teste%3F%20Valeu%21">Peça sua vaga</a> com a conta Google que você usa na Play Store. Quando você entrar na lista, vai receber o link para aceitar o convite e instalar o jogo.</p></details>
+   <details><summary>Como entro no teste?</summary><p><a data-vaga href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash%3A%20Village%20Battle&amp;body=Oi%2C%20Lucas%21%0D%0A%0D%0AQuero%20ajudar%20a%20testar%20o%20Smash%20%26%20Stash%3A%20Village%20Battle.%0D%0A%0D%0AMinha%20conta%20Google%20da%20Play%20Store%3A%20%0D%0AMeu%20celular%3A%20%0D%0A%0D%0APode%20me%20mandar%20o%20link%20do%20teste%3F%20Valeu%21">Peça sua vaga</a> com a conta Google que você usa na Play Store. Quando você entrar na lista, vai receber o link para aceitar o convite e instalar o jogo.</p></details>
    <details><summary>Preciso entrar com o Google?</summary><p>Não, dá para jogar como convidado, e o progresso fica só no seu celular. Com a conta Google, ele fica guardado na nuvem.</p></details>
    <details><summary>Posso perder meu progresso no teste?</summary><p>Pode. Durante o beta, o progresso e os itens podem ser ajustados ou reiniciados.</p></details>
    <details><summary>Qual é a idade mínima?</summary><p>13 anos, porque o jogo tem chat e foto de perfil entre jogadores.</p></details>
@@ -578,17 +580,17 @@ html{scroll-padding-top:84px}
 <div class="nuvens" style="--cor:#16306f"></div>
 <section class="beta" id="beta">
  <div class="miolo">
-  <img class="selo" src="logo.webp" width="1000" height="505" loading="lazy" alt="Smash &amp; Stash">
+  <img class="selo" src="logo-completo.webp" width="1000" height="762" loading="lazy" alt="Smash &amp; Stash: Village Battle">
   <h2 class="letreiro">Jogue antes de todo mundo</h2>
   <div class="painel" id="beta-breve">
    <p>Estamos formando o grupo de testadores do Android.</p>
-   <p>Quer entrar na lista? Coloque a conta Google que você usa na Play Store, e a mensagem já sai pronta para enviar.</p>
-   <a class="botao ouro" data-vaga href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash&amp;body=Oi%2C%20Lucas%21%0D%0A%0D%0AQuero%20ajudar%20a%20testar%20o%20Smash%20%26%20Stash%3A%20Village%20Battle.%0D%0A%0D%0AMinha%20conta%20Google%20da%20Play%20Store%3A%20%0D%0AMeu%20celular%3A%20%0D%0A%0D%0APode%20me%20mandar%20o%20link%20do%20teste%3F%20Valeu%21">Pedir uma vaga</a>
+   <p>Quer entrar na lista? Coloque a conta Google que você usa na Play Store, o modelo do seu celular e envie o pedido.</p>
+   <a class="botao ouro" data-vaga href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash%3A%20Village%20Battle&amp;body=Oi%2C%20Lucas%21%0D%0A%0D%0AQuero%20ajudar%20a%20testar%20o%20Smash%20%26%20Stash%3A%20Village%20Battle.%0D%0A%0D%0AMinha%20conta%20Google%20da%20Play%20Store%3A%20%0D%0AMeu%20celular%3A%20%0D%0A%0D%0APode%20me%20mandar%20o%20link%20do%20teste%3F%20Valeu%21">Pedir uma vaga</a>
   </div>
   <div class="painel" id="beta-aberto" hidden>
    <p>O teste fechado está aberto para Android. Entre com a mesma conta Google que foi cadastrada na lista de testadores.</p>
    <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
-   <p>Ainda não está na lista? <a data-vaga href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash&amp;body=Oi%2C%20Lucas%21%0D%0A%0D%0AQuero%20ajudar%20a%20testar%20o%20Smash%20%26%20Stash%3A%20Village%20Battle.%0D%0A%0D%0AMinha%20conta%20Google%20da%20Play%20Store%3A%20%0D%0AMeu%20celular%3A%20%0D%0A%0D%0APode%20me%20mandar%20o%20link%20do%20teste%3F%20Valeu%21">Peça sua vaga</a></p>
+   <p>Ainda não está na lista? <a data-vaga href="mailto:Lucasbatistainacio1998@gmail.com?subject=Quero%20participar%20do%20beta%20de%20Smash%20%26%20Stash%3A%20Village%20Battle&amp;body=Oi%2C%20Lucas%21%0D%0A%0D%0AQuero%20ajudar%20a%20testar%20o%20Smash%20%26%20Stash%3A%20Village%20Battle.%0D%0A%0D%0AMinha%20conta%20Google%20da%20Play%20Store%3A%20%0D%0AMeu%20celular%3A%20%0D%0A%0D%0APode%20me%20mandar%20o%20link%20do%20teste%3F%20Valeu%21">Peça sua vaga</a></p>
   </div>
   <div class="painel zap" id="zap" hidden>
    <h3>Grupo no WhatsApp</h3>
@@ -599,7 +601,15 @@ html{scroll-padding-top:84px}
  </div>
 </section>
 </main>
-<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
+<style>
+.palavra{max-width:760px;margin:0 auto 34px;padding:26px 28px 24px;border:3px solid var(--ouro);border-radius:22px;background:#1a3372;text-wrap:balance}
+.palavra h2{margin:0 0 10px;font-size:28px;color:var(--ouro)}
+.palavra blockquote{margin:0}.palavra q{display:block;quotes:"“" "”";color:#fff;font-size:21px;font-weight:700;line-height:1.5}
+.palavra cite{display:block;margin-top:10px;font-style:normal;font-weight:800;color:#ffe06a}
+.palavra small{display:block;margin-top:12px;font-size:13px;color:#c3d1f5}.palavra small a{display:inline;min-height:0;color:inherit}
+@media(max-width:520px){.palavra{padding:22px 18px 20px}.palavra q{font-size:19px}}
+</style>
+<footer><div class="miolo"><section class="palavra" id="palavra" aria-labelledby="palavra-t"><h2 id="palavra-t">Palavra do dia</h2><blockquote><q>O SENHOR é meu pastor, nada me faltará.</q><cite>Salmos 23:1</cite></blockquote><small>Texto da <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener">Bíblia Livre</a> (Diego Santos, Mario Sérgio e Marco Teles), licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">CC BY 3.0 BR</a>. Alguns versículos aparecem em parte.</small></section><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
 
 <style>
 /* entrada das partes ao rolar: como as construções do jogo, sendo montadas no lugar */
@@ -675,17 +685,27 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
 .conta>div{display:grid;gap:14px;margin-top:14px}
 .conta .ola{font-size:22px}.conta .nota{font-size:15px;font-weight:600}.conta .nota a{color:#ffe06a}
 .conta .falha{margin-top:14px;padding:10px 14px;border-radius:12px;background:#8e1f1f}
+.vaga .nota{font-size:15px;font-weight:600}.vaga .nota a{color:#ffe06a}#vaga-ts{min-height:66px}
+.vaga .aviso{padding:10px 14px;border-radius:12px;background:#8e1f1f}
 .vaga .pronto{display:grid;gap:12px;margin-top:12px}.vaga [hidden]{display:none}
 </style>
 <dialog class="vaga" id="vaga" aria-labelledby="vaga-t">
  <h2 id="vaga-t">Peça sua vaga</h2>
  <button class="sai" type="button" id="vaga-sai" aria-label="Fechar">×</button>
  <form id="vaga-f">
-  <p>O teste é para Android. A mensagem abre pronta no seu <i>e-mail</i>, e você só toca em Enviar.</p>
+  <p>O teste é para Android. Mandamos o link para a conta Google que você colocar aqui.</p>
   <label>Conta Google que você usa na Play Store<input id="vaga-e" type="email" required autocomplete="email" inputmode="email" placeholder="seunome@gmail.com" maxlength="120"></label>
-  <label>Modelo do celular (opcional)<input id="vaga-c" type="text" placeholder="Ex.: Poco X7 Pro" maxlength="60"></label>
-  <button class="botao ouro" type="submit">Abrir mensagem pronta</button>
+  <label>Marca e modelo do celular<input id="vaga-c" type="text" required placeholder="Ex.: Poco X7 Pro" maxlength="60"></label>
+  <div id="vaga-ts"></div>
+  <p class="aviso" id="vaga-aviso" role="status" aria-live="polite" hidden></p>
+  <button class="botao ouro" type="submit" id="vaga-envia">Enviar pedido</button>
+  <p class="nota">Pelo celular, também vão o código do aparelho e a versão do Android, para melhorar o desempenho do jogo. Veja a <a href="privacidade.html#teste">Política de Privacidade</a>.</p>
+  <button class="outro" type="button" id="vaga-mail">Prefiro mandar por e-mail</button>
  </form>
+ <div class="pronto" id="vaga-ok" hidden>
+  <p><strong>Pedido enviado!</strong></p>
+  <p>Quando sua vaga for liberada, o link do teste chega em <b id="vaga-ok-e"></b>.</p>
+ </div>
  <div class="pronto" id="vaga-p" hidden>
   <p><strong>Agora é só tocar em Enviar no seu <i>e-mail</i>.</strong> Depois, espere o link do teste.</p>
   <p>Não abriu? Copie a mensagem e mande para Lucasbatistainacio1998@gmail.com:</p>
@@ -716,6 +736,8 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
 </dialog>
 
 <script type="module" src="entrar.js?v=19"></script>
+<script type="module" src="vaga.js?v=36"></script>
+<script src="palavra.js?v=37"></script>
 <script src="link-do-beta.js"></script>
 <script>
 {
@@ -792,14 +814,14 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
   // pedir vaga: monta a mensagem e abre o Gmail (computador) ou o aplicativo de e-mail (celular)
   const vaga = document.getElementById("vaga");
   if (vaga.showModal) {
-    const V = k => document.getElementById("vaga-" + k), PARA = "Lucasbatistainacio1998@gmail.com", ASSUNTO = "Quero participar do beta de Smash & Stash";
+    const V = k => document.getElementById("vaga-" + k), PARA = "Lucasbatistainacio1998@gmail.com", ASSUNTO = "Quero participar do beta de Smash & Stash: Village Battle";
     let msg = "";
     const correio = () => { location.href = "mailto:" + PARA + "?subject=" + encodeURIComponent(ASSUNTO) + "&body=" + encodeURIComponent(msg.replace(/\n/g, "\r\n")); };
     document.querySelectorAll("[data-vaga]").forEach(a => a.addEventListener("click", e => {
       e.preventDefault(); V("f").hidden = false; V("p").hidden = true; vaga.showModal();
     }));
-    V("f").addEventListener("submit", e => {
-      e.preventDefault();
+    V("mail").addEventListener("click", () => {
+      if (!V("f").reportValidity()) return;
       const cel = V("c").value.trim();
       msg = "Oi, Lucas!\n\nQuero ajudar a testar o Smash & Stash: Village Battle.\n\nMinha conta Google da Play Store: " + V("e").value.trim() + (cel ? "\nMeu celular: " + cel : "") + "\n\nVou instalar o jogo, jogar um pouco todo dia durante os 14 dias de teste e contar o que achei.\n\nPode me mandar o link do teste? Valeu!";
       V("m").textContent = msg; V("f").hidden = true; V("p").hidden = false; V("copia").textContent = "Copiar mensagem";
