@@ -16,7 +16,7 @@ body{background:var(--nuvem)}
 .topo{background:linear-gradient(#0d1b4500,#0d1b4540),url(fundo-dia.webp) 50% 12%/cover;padding:16px 0 78px;text-align:center}
 .topo img{width:min(250px,60vw);margin:0 auto}
 .topo .letreiro{margin-top:14px;font-size:clamp(32px,7vw,52px)}
-.texto{width:min(780px,100% - 32px);margin:0 auto;padding:14px 0 60px;font-weight:500}
+.texto{width:min(980px,100% - 24px);margin:0 auto;padding:14px 0 60px;font-weight:500}
 .texto h2{font-size:27px;color:var(--azul-esc);margin:42px 0 10px}
 .texto p+p,.texto ul+p,.texto .resumo+p{margin-top:14px}
 .texto ul{margin:10px 0 0;padding-left:22px}.texto li{margin-top:7px}
@@ -42,6 +42,7 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
 .ficha .escolhas label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:12px;background:#0d1b4570;cursor:pointer}
 .ficha .escolhas input{width:20px;height:20px;accent-color:var(--ouro)}
 .ficha .botao{width:100%}
+.ficha h2{margin:0;color:#fff}.ficha .acoes{display:grid;gap:14px}.ficha .meta{overflow-wrap:anywhere}
 .ficha .ajuda{font-size:15px;font-weight:600;color:#cfdcff}
 .ficha .erro{padding:10px 14px;border-radius:12px;background:#8e1f1f;font-weight:700}
 .ficha [hidden],.ficha[hidden],section[hidden]{display:none}
@@ -56,7 +57,27 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
 #ts{min-height:68px}
 @media(max-width:420px){.linha{flex-direction:column}.ficha{padding:22px 16px 26px}}
 
-.abas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.abas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 0}
+.grupo{border:3px solid var(--tinta);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 5px 0 var(--tinta)}
+.texto .grupo h2{display:flex;align-items:center;gap:10px;margin:0;padding:9px 16px 10px;font-size:20px;line-height:1.2;color:#fff;background:var(--cor);border-bottom:3px solid var(--tinta)}
+.grupo svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.grupo>div{display:flex;flex-wrap:wrap;gap:10px;padding:14px 14px 18px}
+.grupo.den{--cor:#b3261e}.grupo.pun{--cor:#6a35b0}.grupo.gente{--cor:#177a3e}.grupo.jg{--cor:#a34d00}
+.texto .onde{margin:30px 0 12px;padding-bottom:8px;border-bottom:4px solid var(--ouro);font-size:28px}
+/* no computador o painel usa a largura da tela: quadros numa linha e cartões lado a lado */
+@media(min-width:1100px){
+body:has(#painel:not([hidden])) .texto{width:min(1640px,100% - 64px)}
+body:has(#painel:not([hidden])) .topo{padding:12px 0 58px}
+body:has(#painel:not([hidden])) .topo img{width:150px}
+body:has(#painel:not([hidden])) .topo .letreiro{margin-top:4px;font-size:40px}
+.selo span{margin-right:auto}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px;align-items:start}
+#lista>*{grid-column:1/-1;margin-top:0;margin-bottom:0}
+#lista>.item{grid-column:auto;height:100%;align-content:start}
+#lista>.ficha{width:100%;max-width:1100px;justify-self:center}
+}
+@media(min-width:1400px){.abas{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.abas{grid-template-columns:minmax(0,1fr);gap:14px}}
 .abas button{min-height:46px;padding:6px 14px 9px;font-size:18px;width:auto}
 .abas button[aria-pressed=true]{background:linear-gradient(#ffe06a 0 46%,var(--ouro) 46%);color:var(--tinta);text-shadow:none;box-shadow:inset 0 -6px 0 var(--ouro-esc),0 5px 0 var(--tinta)}
 .item{background:#fff;border:3px solid var(--tinta);border-radius:18px;padding:14px 16px;margin:12px 0;display:grid;gap:6px;color:var(--tinta)}
@@ -99,7 +120,7 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <h1 class="letreiro">Administração</h1>
 </header>
 <div class="nuvens" style="--cor:#f4faff"></div>
-<main class="texto" style="width:min(980px,100% - 24px)">
+<main class="texto">
  <div class="ficha" id="porta">
   <p>Área restrita da equipe. Entre com a conta Google de administração.</p>
   <button class="google" type="button" id="entrar"><img src="google.png" width="24" height="24" alt=""><span>Fazer login com o Google</span></button>
@@ -108,17 +129,24 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  <section id="painel" hidden>
   <div class="selo" style="color:#fff;background:var(--azul-esc)"><span>Conectado como <b id="quem"></b></span><button class="botao" type="button" id="sair">Sair</button><button class="botao" type="button" id="recarregar">Atualizar</button></div>
   <nav class="abas" aria-label="Seções">
-   <button class="botao" data-aba="den" aria-pressed="true">Denúncias do site</button>
-   <button class="botao" data-aba="jogo" aria-pressed="false">Denúncias do jogo</button>
-   <button class="botao" data-aba="vaga" aria-pressed="false">Vagas do beta</button>
-   <button class="botao" data-aba="sac" aria-pressed="false">Fale conosco</button>
-   <button class="botao" data-aba="ban" aria-pressed="false">Banidos</button>
-   <button class="botao" data-aba="mudo" aria-pressed="false">Silenciados</button>
-   <button class="botao" data-aba="banir" aria-pressed="false">Punir por ID</button>
-   <button class="botao" data-aba="presente" aria-pressed="false">Enviar presente</button>
-   <button class="botao" data-aba="desemp" aria-pressed="false">Desempenho</button>
-   <button class="botao" data-aba="log" aria-pressed="false">Registro</button>
+   <section class="grupo den" aria-labelledby="g-den">
+    <h2 id="g-den"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.500H5"/></svg>Denúncias</h2>
+    <div><button class="botao" type="button" data-aba="den" data-nome="Denúncias do site" aria-pressed="true">Do site</button><button class="botao" type="button" data-aba="jogo" data-nome="Denúncias do jogo" aria-pressed="false">Do jogo</button></div>
+   </section>
+   <section class="grupo pun" aria-labelledby="g-pun">
+    <h2 id="g-pun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Punições</h2>
+    <div><button class="botao" type="button" data-aba="ban" data-nome="Banidos" aria-pressed="false">Banidos</button><button class="botao" type="button" data-aba="mudo" data-nome="Silenciados" aria-pressed="false">Silenciados</button><button class="botao" type="button" data-aba="banir" data-nome="Punir por ID" aria-pressed="false">Punir por ID</button></div>
+   </section>
+   <section class="grupo gente" aria-labelledby="g-gente">
+    <h2 id="g-gente"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.500 7l8.500 6 8.500-6"/></svg>Beta e mensagens</h2>
+    <div><button class="botao" type="button" data-aba="vaga" data-nome="Vagas do beta" aria-pressed="false">Vagas do beta</button><button class="botao" type="button" data-aba="testers" data-nome="Lista para o Play Console" aria-pressed="false">Lista do Play Console</button><button class="botao" type="button" data-aba="sac" data-nome="Fale conosco" aria-pressed="false">Fale conosco</button></div>
+   </section>
+   <section class="grupo jg" aria-labelledby="g-jg">
+    <h2 id="g-jg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.500v4M5 12.500h4M15.500 12.500h.01M18.500 12.500h.01"/></svg>Jogo</h2>
+    <div><button class="botao" type="button" data-aba="presente" data-nome="Enviar presente" aria-pressed="false">Enviar presente</button><button class="botao" type="button" data-aba="desemp" data-nome="Desempenho" aria-pressed="false">Desempenho</button><button class="botao" type="button" data-aba="log" data-nome="Registro" aria-pressed="false">Registro</button></div>
+   </section>
   </nav>
+  <h2 class="onde" id="onde">Denúncias do site</h2>
   <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
   <div id="lista"></div>
  </section>
@@ -136,6 +164,6 @@ dt{font-weight:800;overflow-wrap:anywhere}dd{margin:4px 0 0}
  </form>
 </dialog>
 <footer><div class="miolo"><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
-<script type="module" src="admin.js?v=36"></script>
+<script type="module" src="admin.js?v=50"></script>
 </body>
 </html>

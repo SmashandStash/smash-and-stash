@@ -24,7 +24,8 @@ $('entrar').onclick = async () => {
 $('sair').onclick = () => sair();
 $('recarregar').onclick = () => carregar();
 document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
-  aba = b.dataset.aba; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); carregar(); entra(lista);
+  aba = b.dataset.aba; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); $('onde').textContent = b.dataset.nome; const pronto = carregar(); entra(lista);
+  if (innerWidth < 700) pronto.then(() => aba === b.dataset.aba && $('onde').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
 });
 function entra(e) { e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra'); }
 
@@ -32,7 +33,7 @@ quandoMudarLogin(async u => {
   $('porta').hidden = !!u; $('painel').hidden = true;
   lista.replaceChildren(); aviso(av, '', '');
   if (!u) return;
-  aba = 'den'; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.aba === 'den')));
+  aba = 'den'; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.aba === 'den'))); $('onde').textContent = 'Denúncias do site';
   const r = await pedir('adm/lista', { tipo: 'den' }, true);
   if (!r.ok) {
     $('porta').hidden = false;
@@ -48,6 +49,7 @@ async function carregar() {
   if (aba === 'presente') { await presentes(); return; }
   if (aba === 'desemp') { await desempenho(); return; }
   if (aba === 'vaga') { await vagas(); return; }
+  if (aba === 'testers') { await testers(); return; }
   aviso(av, 'enviando', 'Carregando...');
   const pedida = aba, r = await pedir('adm/lista', { tipo: pedida }, true);
   if (pedida !== aba) return; /* trocou de aba enquanto carregava */
@@ -285,6 +287,46 @@ function textoCelulares(L) {
   const g = new Map();
   for (const x of L) { if (x.rep) continue; const k = x.cel.toLowerCase(), o = g.get(k) || { cel: x.cel, n: 0, cod: new Set(), andr: new Set() }; o.n++; if (x.cod) o.cod.add(x.cod); if (x.andr) o.andr.add(x.andr); g.set(k, o); }
   return ['CELULARES DE QUEM PEDIU VAGA NO BETA (escrito pela pessoa, ainda sem medir FPS)', 'Celular | Pessoas | Código do aparelho | Android', ...[...g.values()].sort((a, b) => b.n - a.n).map(o => [o.cel, o.n, [...o.cod].join(', '), [...o.andr].join(', ')].map(linhaTx).join(' | '))].join('\n');
+}
+/* lista de testadores para o Play Console: um e-mail por linha, sem título, sem vírgula e sem BOM (regra do Google).
+   Cada arquivo enviado lá troca a lista inteira, por isso o CSV leva sempre todo mundo, inclusive quem foi colocado à mão */
+const EXTRA = 'sas-testers-extras', ehMail = e => /^[^\s@,;"']+@[^\s@,;"']+\.[a-z]{2,}$/i.test(e);
+const leExtras = () => { try { return localStorage.getItem(EXTRA) || ''; } catch (e) { return ''; } };
+const separa = t => t.toLowerCase().split(/[\s,;<>]+/).filter(Boolean);
+function blocoTesters(un, todosNovos) {
+  const novos = todosNovos.filter(x => ehMail(x.e)); /* e-mail errado continua como novo, para você conferir */
+  const c = el('div', 'ficha'), l = el('label', '', 'Quem já está na lista do Play Console (pode colar tudo junto)'), t = el('textarea'), conta = el('p', 'meta'), ac = el('div', 'acoes');
+  t.value = leExtras(); t.placeholder = 'amigo@gmail.com'; t.spellcheck = false; l.append(t);
+  const junta = () => { const todos = [...new Set([...un.map(x => x.e), ...separa(t.value)])]; return { bons: todos.filter(ehMail), ruins: todos.filter(e => !ehMail(e)) }; };
+  const mostra = () => { const { bons, ruins } = junta(); conta.textContent = bons.length + (bons.length === 1 ? ' e-mail vai' : ' e-mails vão') + ' no arquivo.' + (ruins.length ? ' Ficam de fora, confira se estão certos: ' + ruins.join(', ') + '.' : ''); };
+  /* colou a tela inteira do Play Console? fica só com os e-mails, um por linha */
+  t.onpaste = e => {
+    const L = ((e.clipboardData && e.clipboardData.getData('text')) || '').match(/[^\s@,;:"'<>()]+@[^\s@,;:"'<>()]+\.[a-z]{2,}/gi); if (!L) return;
+    e.preventDefault(); const antes = separa(t.value), novosE = [...new Set(L.map(x => x.toLowerCase()))].filter(x => !antes.includes(x));
+    t.value = [...antes, ...novosE].join('\n'); t.dispatchEvent(new Event('input')); aviso(av, 'ok', novosE.length + (novosE.length === 1 ? ' e-mail colado.' : ' e-mails colados.'));
+  };
+  t.oninput = () => { try { localStorage.setItem(EXTRA, t.value); } catch (e) {} mostra(); }; mostra();
+  const baixa = botao('Baixar lista de testers (CSV)', () => {
+    const { bons } = junta(); if (!bons.length) { aviso(av, 'erro', 'Ainda não há nenhum e-mail para colocar na lista.'); return; }
+    if (bons.length > 2000) { aviso(av, 'erro', 'O Google aceita até 2.000 e-mails por lista. Você tem ' + num(bons.length) + '.'); return; }
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([bons.join('\n') + '\n'], { type: 'text/csv' })); a.download = 'testers-smash-and-stash.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    aviso(av, 'ok', 'Lista baixada com ' + bons.length + (bons.length === 1 ? ' e-mail' : ' e-mails') + '. Agora envie o arquivo no Play Console.');
+  });
+  baixa.classList.add('ouro'); ac.append(baixa);
+  if (novos.length) ac.append(botao('Já enviei: marcar ' + novos.length + ' como adicionado' + (novos.length > 1 ? 's' : ''), async () => {
+    if (!confirm('Você já enviou o arquivo no Play Console e salvou?')) return;
+    let n = 0; for (const x of novos) { aviso(av, 'enviando', 'Marcando ' + (n + 1) + ' de ' + novos.length + '...'); const r = await pedir('adm/marca', { k: x.k, st: 'analisado' }, true); if (!r.ok) { await carregar(); aviso(av, 'erro', 'Marquei ' + n + ' de ' + novos.length + '. ' + erroAdm(r.erro)); return; } n++; }
+    await carregar(); aviso(av, 'ok', 'Pronto! ' + n + (n === 1 ? ' pessoa marcada' : ' pessoas marcadas') + '.');
+  }));
+  c.append(el('p', 'ajuda', 'O arquivo troca a lista inteira no Play Console. Por isso ele sempre leva todos: os novos, os já adicionados e os que você escrever abaixo.'), l, conta, ac);
+  return c;
+}
+async function testers() {
+  aviso(av, 'enviando', 'Carregando...');
+  const L = await listaVagas(); if (aba !== 'testers') return;
+  if (!L) { aviso(av, 'erro', 'Não foi possível carregar os pedidos. Toque em Atualizar.'); return; }
+  aviso(av, '', ''); const un = L.filter(x => !x.rep), novos = un.filter(x => x.st === 'novo');
+  lista.replaceChildren(el('p', 'meta', un.length + (un.length === 1 ? ' pessoa pediu' : ' pessoas pediram') + ' vaga pelo site. Faltam adicionar: ' + novos.length + '.'), blocoTesters(un, novos));
 }
 async function vagas() {
   aviso(av, 'enviando', 'Carregando...');
