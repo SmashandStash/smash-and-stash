@@ -600,16 +600,68 @@ html{scroll-padding-top:84px}
   </div>
  </div>
 </section>
-</main>
 <style>
-.palavra{max-width:760px;margin:0 auto 34px;padding:26px 28px 24px;border:3px solid var(--ouro);border-radius:22px;background:#1a3372;text-wrap:balance}
-.palavra h2{margin:0 0 10px;font-size:28px;color:var(--ouro)}
-.palavra blockquote{margin:0}.palavra q{display:block;quotes:"“" "”";color:#fff;font-size:21px;font-weight:700;line-height:1.5}
-.palavra cite{display:block;margin-top:10px;font-style:normal;font-weight:800;color:#ffe06a}
-.palavra small{display:block;margin-top:12px;font-size:13px;color:#c3d1f5}.palavra small a{display:inline;min-height:0;color:inherit}
-@media(max-width:520px){.palavra{padding:22px 18px 20px}.palavra q{font-size:19px}}
+/* divisória: nuvens douradas do amanhecer com um livro no meio */
+.aurora{position:relative;z-index:3}.aurora .nuvens{--cor:#ffd98a}
+.aurora svg{position:absolute;z-index:4;left:50%;top:-42px;width:104px;height:78px;translate:-50% 0;filter:drop-shadow(0 5px 0 #0d1b4560)}
+.palavra{position:relative;overflow:clip;padding:76px 0 0;background:linear-gradient(#ffd98a,#ffb469 26%,#f58a5c 46%,#b4608a 68%,#5a4a9c)}
+.palavra .raios{position:absolute;left:50%;top:0;width:1700px;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#fff6 0 7deg,#fff0 7deg 20deg);-webkit-mask:radial-gradient(#0000 5%,#000 17%,#0000 62%);mask:radial-gradient(#0000 5%,#000 17%,#0000 62%);animation:giraluz 90s linear infinite}
+@keyframes giraluz{to{rotate:360deg}}
+.palavra .miolo{position:relative;z-index:2;text-align:center}
+.palavra .leitura{display:grid;grid-template-columns:250px minmax(0,640px);justify-content:center;align-items:end;gap:34px;margin-top:22px;text-align:left}
+.palavra .bicho{position:relative;width:250px;margin-bottom:26px}
+.palavra .bicho::before{content:"";position:absolute;left:12%;right:12%;bottom:-6px;height:24px;border-radius:50%;background:#0d1b4559}
+.palavra .chip{position:relative;width:100%;aspect-ratio:274/394;background-size:600% 500%;background-position:0 0}
+.palavra.perto .chip{background-image:url(chip-ler.webp)}.palavra.perto .chip.falando{background-image:url(chip-fala.webp)}
+.palavra.perto::after{content:"";position:absolute;width:0;height:0;background:url(chip-fala.webp)}
+.palavra .lado{margin-bottom:74px}
+.palavra .abas{display:flex;gap:8px;padding-left:26px}
+.palavra .abas button{min-height:48px;padding:8px 20px 12px;margin-bottom:-4px;border:4px solid var(--tinta);border-bottom:0;border-radius:18px 18px 0 0;color:var(--tinta);background:#e9c98e;font:400 20px/1.1 Lilita,sans-serif;cursor:pointer}
+.palavra .abas [aria-selected=true]{position:relative;z-index:2;background:#fffaf0}
+.palavra .balao{position:relative;min-height:236px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:26px 28px 24px;border:4px solid var(--tinta);border-radius:26px;color:var(--tinta);background:#fffaf0;box-shadow:0 7px 0 var(--tinta)}
+.palavra .balao::before{content:"";position:absolute;left:-21px;bottom:72px;width:34px;height:34px;border:solid var(--tinta);border-width:0 0 4px 4px;background:#fffaf0;transform:rotate(45deg)}
+.palavra blockquote{margin:0}
+.palavra q{display:block;quotes:"“" "”";font-size:clamp(21px,2.1vw,26px);font-weight:800;line-height:1.5;text-wrap:pretty}
+.palavra q.dochip{quotes:none}
+.palavra q span{border-radius:7px;transition:color .25s,background .25s}
+.palavra.lendo q span{color:#76809f}.palavra.lendo q .lida{color:var(--tinta)}
+.palavra.lendo q .agora{color:var(--tinta);background:#ffd640;box-shadow:0 0 0 4px #ffd640}
+.palavra cite{display:block;margin-top:12px;font-style:normal;font-weight:800;font-size:18px;color:#9a4a12}
+.palavra .botoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.palavra .botoes .botao{display:inline-flex;align-items:center;gap:9px;width:auto;min-height:50px;padding:7px 20px 12px;font-size:20px}
+.palavra .botoes [hidden]{display:none}
+.palavra .botoes svg{width:22px;height:22px;flex:none}
+.palavra .recado{flex-basis:100%;margin:0;font-size:16px;font-weight:700}.palavra .recado:empty{display:none}
+.palavra .morro{position:absolute;z-index:1;left:-8%;right:-8%;bottom:-150px;height:260px;border-radius:50%/60% 60% 0 0;border-top:5px solid var(--tinta);background:linear-gradient(#8edb3c,#3f9a2b 45%)}
+.fonte-biblia{font-size:14px;color:#c3d1f5;margin-top:12px}footer .fonte-biblia a{display:inline;min-height:0;color:inherit}
+@media(max-width:860px){.palavra{padding-top:66px}.palavra .leitura{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px}.palavra .lado{order:-1;width:100%;margin-bottom:0}.palavra .bicho{width:204px;margin-bottom:22px}
+.palavra .balao{padding:22px 20px 22px;min-height:0}.palavra .balao::before{left:50%;bottom:-21px;margin-left:-18px;border-width:0 4px 4px 0;transform:rotate(45deg)}.palavra .abas{padding-left:16px}.palavra .abas button{padding:8px 15px 12px;font-size:18px}.palavra .morro{bottom:-190px}.palavra .botoes{gap:8px}.palavra .botoes .botao{flex:1 1 auto;justify-content:center;padding:6px 12px 11px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.palavra .raios{animation:none}}
 </style>
-<footer><div class="miolo"><section class="palavra" id="palavra" aria-labelledby="palavra-t"><h2 id="palavra-t">Palavra do dia</h2><blockquote><q>O SENHOR é meu pastor, nada me faltará.</q><cite>Salmos 23:1</cite></blockquote><small>Texto da <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener">Bíblia Livre</a> (Diego Santos, Mario Sérgio e Marco Teles), licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">CC BY 3.0 BR</a>. Alguns versículos aparecem em parte.</small></section><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
+<div class="aurora"><div class="nuvens"></div><svg viewBox="0 0 104 78" aria-hidden="true"><path d="M52 22C40 10 22 8 6 14v50c16-6 34-4 46 7 12-11 30-13 46-7V14c-16-6-34-4-46 8z" fill="#7a3f1d" stroke="#0d1b45" stroke-width="5" stroke-linejoin="round"/><path d="M52 22C41 13 27 11 14 14v42c13-3 27-1 38 8 11-9 25-11 38-8V14c-13-3-27-1-38 8z" fill="#fffaf0" stroke="#0d1b45" stroke-width="3" stroke-linejoin="round"/><path d="M52 22v42" stroke="#0d1b45" stroke-width="3"/><path d="M22 25q12-1 22 6M22 35q12-1 22 6M22 45q12-1 22 6" fill="none" stroke="#c9b48a" stroke-width="3" stroke-linecap="round"/><path d="M71 22v28M62 31h18" stroke="#e59a10" stroke-width="6" stroke-linecap="round"/></svg></div>
+<section class="palavra" id="palavra" aria-labelledby="palavra-t">
+ <div class="raios" aria-hidden="true"></div>
+ <div class="miolo">
+  <h2 class="letreiro" id="palavra-t">Palavra do dia</h2>
+  <div class="leitura" id="palavra-cena">
+   <div class="bicho"><div class="chip" id="palavra-chip" role="img" aria-label="Chip com a Bíblia aberta nas mãos"></div></div>
+   <div class="lado">
+    <div class="abas" role="tablist" aria-label="Palavra do dia"><button type="button" role="tab" id="palavra-aba0" aria-controls="palavra-balao" aria-selected="true">A Palavra</button><button type="button" role="tab" id="palavra-aba1" aria-controls="palavra-balao" aria-selected="false" tabindex="-1">O Chip explica</button></div>
+    <div class="balao" id="palavra-balao" role="tabpanel" aria-labelledby="palavra-aba0">
+     <blockquote><q id="palavra-texto">O SENHOR é meu pastor, nada me faltará.</q><cite id="palavra-ref">Salmos 23:1</cite></blockquote>
+     <div class="botoes">
+      <button class="botao ouro" type="button" id="palavra-ouvir" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16.500 9a4.200 4.200 0 0 1 0 6M19 6.500a7.800 7.800 0 0 1 0 11"/></svg><span id="palavra-ouvir-t">Ouvir o Chip</span></button>
+      <button class="botao" type="button" id="palavra-manda">Compartilhar</button>
+      <p class="recado" id="palavra-aviso" role="status" aria-live="polite"></p>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="morro" aria-hidden="true"></div>
+</section>
+</main>
+<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p><p class="fonte-biblia">Versículos da <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener">Bíblia Livre</a> (Diego Santos, Mario Sérgio e Marco Teles), licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">CC BY 3.0 BR</a>. Alguns aparecem em parte.</p></div></footer>
 
 <style>
 /* entrada das partes ao rolar: como as construções do jogo, sendo montadas no lugar */
@@ -737,7 +789,7 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
 
 <script type="module" src="entrar.js?v=19"></script>
 <script type="module" src="vaga.js?v=36"></script>
-<script src="palavra.js?v=37"></script>
+<script src="palavra.js?v=38"></script>
 <script src="link-do-beta.js"></script>
 <script>
 {
