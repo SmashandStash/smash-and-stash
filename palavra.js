@@ -183,7 +183,7 @@
   const CALMO = matchMedia("(prefers-reduced-motion:reduce)").matches, fala = window.speechSynthesis;
   let dia = -1, hoje, qual = 0, aba = 0, vez = 0, relogio = 0, lendo = false, visivel = false, jaLeu = false;
 
-  const VERSAO = 40, som = new Audio(); let faixas = [null, null], pedido = null, passo = 0;
+  const VERSAO = 40, som = new Audio(); let faixas = [null, null], volumes = [null, null], pedido = null, passo = 0;
 
   /* ===== versículo do dia ===== */
   const texto = () => hoje[aba + 1];
@@ -200,11 +200,40 @@
 
   /* ===== o Chip: duas folhas de 30 quadros, desenhadas num canvas. Se uma imagem falhar, tenta de novo e usa a outra enquanto isso ===== */
   const chip = $("chip"), tinta = chip.getContext("2d"), folhas = [null, null]; let quadro = 0, bicho = 0;
-  function busca(n, vez) { const f = new Image(); f.onload = () => { folhas[n] = f; pinta(); }; f.onerror = () => { if (vez < 5) setTimeout(() => busca(n, vez + 1), 800 * (vez + 1)); }; f.src = (n ? "chip-fala.webp" : "chip-ler.webp") + "?v=39" + (vez ? "-" + vez : ""); }
-  function pinta() { const f = folhas[aba] || folhas[1 - aba]; if (!f) return; tinta.clearRect(0, 0, 411, 591); tinta.drawImage(f, quadro % 6 * 411, Math.floor(quadro / 6) * 591, 411, 591, 0, 0, 411, 591); }
+  /* folhas: 0 parado, 1 e 2 falando (uma por aba), 3 e 4 as boquinhas de cada quadro */
+  const ARQ = ["chip-ler", "chip-conta", "chip-fala", "chip-boca-conta", "chip-boca-fala"], pedidas = [], LUGAR = [[149,229,149,229,148,229,148,228,148,227,148,225,148,224,149,223,150,225,152,228,154,232,156,236,158,240,160,243,161,245,162,246,161,245,160,243,159,239,157,235,155,231,153,227,151,225,150,225,150,226,151,227,151,229,151,230,152,230,152,230,152,229,152,228,152,227,151,227,151,227,150,228],[142,224,145,225,148,226,151,226,153,225,156,224,158,223,159,222,161,221,162,221,162,221,162,220,162,219,161,218,160,218,159,219,157,220,155,221,152,222,150,223,147,224,145,224,142,224,139,224,137,224,135,224,134,224,133,223,132,222,132,220,132,219,133,219,134,219,136,219,138,220,140,222]];
+  let falando = false, desde = 0, boca = 0, pose = 0, antes = null, troco = 0;
+  function busca(n, vez) { if (!vez) { if (pedidas[n]) return; pedidas[n] = 1; } const f = new Image(); f.onload = () => { folhas[n] = f; if (n < 2) pinta(); }; f.onerror = () => { if (vez < 5) setTimeout(() => busca(n, vez + 1), 800 * (vez + 1)); }; f.src = ARQ[n] + ".webp?v=43" + (vez ? "-" + vez : ""); }
+  const quadroDe = (f, q) => tinta.drawImage(f, q % 6 * 444, Math.floor(q / 6) * 591, 444, 591, 0, 0, 444, 591);
+  function pinta() {
+    const n = falando && folhas[aba + 1] ? aba + 1 : folhas[0] || !folhas[1] ? 0 : 1, f = folhas[n]; if (!f) return;
+    if (n !== pose) { const c = document.createElement("canvas"); c.width = 444; c.height = 591; c.getContext("2d").drawImage(tinta.canvas, 0, 0); antes = c; troco = performance.now(); pose = n; }
+    const k = antes ? Math.min(1, (performance.now() - troco) / 260) : 1; if (k === 1) antes = null;
+    tinta.globalCompositeOperation = "source-over"; tinta.clearRect(0, 0, 444, 591);
+    if (antes) { tinta.globalAlpha = 1 - k; tinta.drawImage(antes, 0, 0); tinta.globalCompositeOperation = "lighter"; }
+    tinta.globalAlpha = k;
+    if (!n) quadroDe(f, quadro % 30);
+    else {
+      const q = !falando ? 0 : Math.floor((performance.now() - desde) / 78) % 36, b = folhas[aba + 3]; quadroDe(f, q); tinta.globalCompositeOperation = "source-over";
+      if (b && boca && k === 1) { const m = q * 3 + boca - 1; tinta.drawImage(b, m % 9 * 92, Math.floor(m / 9) * 76, 92, 76, LUGAR[aba][q * 2], LUGAR[aba][q * 2 + 1], 92, 76); }
+    }
+    tinta.globalAlpha = 1; tinta.globalCompositeOperation = "source-over";
+  }
+  let conta = 0;
   function anda() {
     clearInterval(bicho); bicho = 0; pinta(); if (!visivel || CALMO || document.hidden) return;
-    bicho = setInterval(() => { quadro = (quadro + 1) % 30; pinta(); }, lendo ? 62 : 110);
+    bicho = setInterval(() => { if (!falando && ++conta % 3 && !antes) return; if (!falando) quadro = (quadro + 1) % 30; pinta(); }, 37);
+  }
+  function abre(n) { boca += Math.max(-2, Math.min(2, n - boca)); }
+  function comecaFala() { if (CALMO) return; falando = true; desde = performance.now(); boca = 0; anda(); }
+  /* volume da voz a cada 30 ms, em 4 aberturas de boca */
+  async function mede(b) {
+    const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C) return null;
+    const a = await new Promise((ok, no) => { const p = new C(1, 1, 22050).decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); });
+    const x = a.getChannelData(0), w = Math.round(a.sampleRate * .03), L = [];
+    for (let i = 0; i < x.length; i += w) { let t = 0, m = Math.min(w, x.length - i); for (let k = 0; k < m; k++) t += x[i + k] * x[i + k]; L.push(Math.sqrt(t / m)); }
+    const o = L.slice().sort((p, q) => p - q), top = o[Math.floor(o.length * .92)] || 1;
+    return L.map(v => { v /= top; return v < .1 ? 0 : v < .36 ? 1 : v < .7 ? 2 : 3; });
   }
   const veste = anda;
 
@@ -212,7 +241,7 @@
   const palavras = () => [...$("texto").children];
   const acende = n => palavras().forEach((s, i) => { s.className = i < n ? "lida" : i === n ? "agora" : ""; });
   function para(fim) {
-    vez++; clearTimeout(relogio); if (fala && lendo) fala.cancel(); if (!som.paused) som.pause(); clearInterval(passo); lendo = false;
+    vez++; clearTimeout(relogio); if (fala && lendo) fala.cancel(); if (!som.paused) som.pause(); clearInterval(passo); lendo = falando = false; boca = 0;
     palavras().forEach(s => { s.className = ""; }); cx.classList.remove("lendo"); $("ouvir-t").textContent = "Ouvir o Chip"; $("ouvir").setAttribute("aria-pressed", "false"); anda();
   }
   function corre(v, de, ritmo, fim) { /* sem aviso da voz, segue pelo tamanho das palavras */
@@ -223,11 +252,12 @@
   function comeca() { if (jaLeu || CALMO) return; jaLeu = true; para(); const v = vez; lendo = true; cx.classList.add("lendo"); anda(); corre(v, 0, 1, () => para()); }
 
   /* ===== áudio do Chip ===== */
-  function solta() { faixas.forEach(u => u && URL.revokeObjectURL(u)); faixas = [null, null]; pedido = null; }
+  function solta() { faixas.forEach(u => u && URL.revokeObjectURL(u)); faixas = [null, null]; volumes = [null, null]; pedido = null; }
   function prepara() {
     if (pedido) return pedido; const meu = qual, d = VOZ[qual];
     return pedido = fetch("chip-voz-" + String(d[0]).padStart(2, "0") + ".mp3?v=" + VERSAO).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => {
       if (meu !== qual) return false; if (b.byteLength < d[4] + d[5]) throw 0;
+      [1, 4].forEach((o, i) => mede(b.slice(d[o], d[o] + d[o + 1])).then(L => { if (meu === qual) volumes[i] = L; }).catch(() => {}));
       faixas = [new Blob([b.slice(d[1], d[1] + d[2])], { type: "audio/mpeg" }), new Blob([b.slice(d[4], d[4] + d[5])], { type: "audio/mpeg" })].map(x => URL.createObjectURL(x)); return true;
     }).catch(() => { if (meu === qual) pedido = null; return false; });
   }
@@ -240,8 +270,8 @@
     if (!faixas[n]) { reserva(); return; }
     const T = VOZ[qual][n ? 6 : 3]; som.src = faixas[n]; som.onended = () => { if (v === vez) { para(); cx.classList.remove("voz"); } }; som.onerror = reserva;
     try { await som.play(); } catch (e) { if (v === vez && e.name !== "AbortError") reserva(); return; }
-    if (v !== vez) return; anda(); let ult = -2;
-    passo = setInterval(() => { const t = som.currentTime + .04; let i = -1; while (i + 1 < T.length && T[i + 1] <= t) i++; if (n === 0 && t > VOZ[qual][7]) i = T.length; if (i !== ult) { ult = i; acende(i); } }, 40);
+    if (v !== vez) return; comecaFala(); let ult = -2;
+    passo = setInterval(() => { const E = volumes[n], agora = som.currentTime; abre(E ? E[Math.floor((agora + .03) / .03)] || 0 : agora % .3 < .17 ? 2 : 0); const t = som.currentTime + .04; let i = -1; while (i + 1 < T.length && T[i + 1] <= t) i++; if (n === 0 && t > VOZ[qual][7]) i = T.length; if (i !== ult) { ult = i; acende(i); } }, 40);
   }
 
   /* ===== reserva: voz do aparelho ===== */
@@ -256,7 +286,7 @@
     u.lang = vz ? vz.lang : "pt-BR"; if (vz) u.voice = vz; u.rate = .95; u.pitch = 1;
     let avisou = false; const L = palavras(), ini = []; let c = 0; L.forEach(s => { ini.push(c); c += s.textContent.length + 1; });
     const fim = () => { if (v === vez) { para(); cx.classList.remove("voz"); } };
-    u.onstart = () => { if (v !== vez) return; relogio = setTimeout(() => { if (!avisou && v === vez) corre(v, 1, 1.05, () => acende(L.length)); }, 700); acende(0); };
+    u.onstart = () => { if (v !== vez) return; relogio = setTimeout(() => { if (!avisou && v === vez) corre(v, 1, 1.05, () => acende(L.length)); }, 700); acende(0); comecaFala(); clearInterval(passo); passo = setInterval(() => { const a = performance.now() % 1000 / 1000; abre([2, 3, 1, 2, 0, 3, 1][Math.floor(a * 7)]); }, 70); };
     u.onboundary = e => { if (v !== vez || (e.name && e.name !== "word")) return; if (!avisou) { avisou = true; clearTimeout(relogio); } let i = 0; while (i + 1 < ini.length && ini[i + 1] <= e.charIndex) i++; acende(e.charIndex >= c - 1 ? L.length : i); };
     u.onend = fim; u.onerror = e => { if (v === vez) { if (e.error !== "canceled" && e.error !== "interrupted") diz("Não consegui tocar a voz agora. Tente de novo."); fim(); } };
     lendo = true; cx.classList.add("lendo", "voz"); $("ouvir-t").textContent = "Parar"; $("ouvir").setAttribute("aria-pressed", "true"); anda();
@@ -277,6 +307,6 @@
   confere(); setInterval(confere, 60000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) para(); else confere(); anda(); });
   addEventListener("pagehide", () => { if (fala) fala.cancel(); som.pause(); });
-  new IntersectionObserver((L, o) => { if (L.some(x => x.isIntersecting)) { busca(0, 0); busca(1, 0); o.disconnect(); } }, { rootMargin: "900px 0px" }).observe(cx);
-  new IntersectionObserver(L => { const e = L[L.length - 1].isIntersecting; if (e === visivel) return; visivel = e; document.documentElement.classList.toggle("na-palavra", e); anda(); if (e) { prepara(); comeca(); } else if (lendo) { para(); cx.classList.remove("voz"); } }, { threshold: .3 }).observe($("cena"));
+  new IntersectionObserver((L, o) => { if (L.some(x => x.isIntersecting)) { busca(0, 0); o.disconnect(); } }, { rootMargin: "900px 0px" }).observe(cx);
+  new IntersectionObserver(L => { const e = L[L.length - 1].isIntersecting; if (e === visivel) return; visivel = e; document.documentElement.classList.toggle("na-palavra", e); anda(); if (e) { [1, 2, 3, 4].forEach(n => busca(n, 0)); prepara(); comeca(); } else if (lendo) { para(); cx.classList.remove("voz"); } }, { threshold: .3 }).observe($("cena"));
 })();
