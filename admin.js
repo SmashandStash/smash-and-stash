@@ -301,7 +301,7 @@ function blocoTesters(un, todosNovos) {
   const mostra = () => { const { bons, ruins } = junta(); conta.textContent = bons.length + (bons.length === 1 ? ' e-mail vai' : ' e-mails vão') + ' no arquivo.' + (ruins.length ? ' Ficam de fora, confira se estão certos: ' + ruins.join(', ') + '.' : ''); };
   /* colou a tela inteira do Play Console? fica só com os e-mails, um por linha */
   t.onpaste = e => {
-    const L = ((e.clipboardData && e.clipboardData.getData('text')) || '').match(/[^\s@,;:"'<>()]+@[^\s@,;:"'<>()]+\.[a-z]{2,}/gi); if (!L) return;
+    const L = ((e.clipboardData && e.clipboardData.getData('text')) || '').match(/[^\s@,;:"'<>()*~`]+@[^\s@,;:"'<>()]+\.[a-z]{2,}/gi); if (!L) return;
     e.preventDefault(); const antes = separa(t.value), novosE = [...new Set(L.map(x => x.toLowerCase()))].filter(x => !antes.includes(x));
     t.value = [...antes, ...novosE].join('\n'); t.dispatchEvent(new Event('input')); aviso(av, 'ok', novosE.length + (novosE.length === 1 ? ' e-mail colado.' : ' e-mails colados.'));
   };
