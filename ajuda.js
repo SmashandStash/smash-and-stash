@@ -77,10 +77,18 @@ async function prepara() {
 function vigia() { clearTimeout(olha); olha = setTimeout(() => { if (!token) ts.classList.add('mostra-robo'); }, 3000); }
 async function pegaToken() { for (let i = 0; i < 300 && !token; i++) { if (codigo && i > 60) break; if (wid === null && i > 75) break; await new Promise(r => setTimeout(r, 200)); } const t = token; token = ''; return t; }
 function outroToken() { token = ''; codigo = ''; try { window.turnstile.reset(wid); vigia(); } catch (e) {} }
+/* depois da primeira verificação, o servidor dá um passe de 30 minutos e a caixinha não volta a cada pergunta */
+let passe = '';
 async function pergunta(q) {
-  for (let v = 0; v < 2; v++) {
+  for (let v = 0; v < 3; v++) {
+    if (passe) {
+      const r = await c.pedir('ajuda', { passe, msg: q, hist: hist.slice(-3) }, !!c.auth.currentUser);
+      if (r.ok || r.erro !== 'robo') return r;
+      passe = ''; if (!token) outroToken(); continue;
+    }
     const t = await pegaToken(); if (!t) return { ok: false, erro: 'robo', det: 'Este aparelho não passou na verificação de robô (código ' + (codigo || 'tempo') + '). Marque a caixinha abaixo, se ela aparecer, e tente de novo.' };
-    const r = await c.pedir('ajuda', { ts: t, msg: q, hist: hist.slice(-3) }, !!c.auth.currentUser); outroToken();
+    const r = await c.pedir('ajuda', { ts: t, msg: q, hist: hist.slice(-3) }, !!c.auth.currentUser);
+    if (r.passe) { passe = r.passe; ts.classList.remove('mostra-robo'); clearTimeout(olha); } else outroToken();
     if (r.ok || r.erro !== 'robo') return r;
   }
   return { ok: false, erro: 'robo', det: 'O servidor não aceitou a verificação de robô (código S1). Tente de novo daqui a pouco.' };
@@ -93,7 +101,7 @@ async function manda(q) {
   p.remove(); ocupado = false; vai.disabled = false;
   if (r.ok && r.r) { fala('dele', String(r.r)); hist.push({ p: q, r: String(r.r).slice(0, 600) }); }
   else {
-    const d = fala('dele', (r.det || ERRO[r.erro] || 'Não consegui responder agora (código ' + (r.erro || 'rede') + (r.status ? ' ' + r.status : '') + '). Tente de novo daqui a pouco ou use o Fale conosco.') + (r.erro === 'espera' || r.erro === 'grande' || r.erro === 'robo' ? '' : ' [ir:fale-conosco]'), true);
+    const d = fala('dele', (r.det || ERRO[r.erro] || 'Não consegui responder agora (código ' + (r.erro || 'rede') + (r.status ? ' ' + r.status : '') + (r.cod ? ' ' + r.cod : '') + '). Tente de novo daqui a pouco ou use o Fale conosco.') + (r.erro === 'espera' || r.erro === 'grande' || r.erro === 'robo' ? '' : ' [ir:fale-conosco]'), true);
     if (!['limite', 'cota', 'grande', 'proibido'].includes(r.erro)) { const b = faz('button', 'denovo', 'Tentar de novo'); b.type = 'button'; b.onclick = () => { b.remove(); manda(q); }; d.append(b); desce(); }
   }
   if (matchMedia('(hover:hover)').matches) tx.focus();

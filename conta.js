@@ -58,7 +58,7 @@ export async function pedir(rota, corpo, comLogin) {
     try { r = await fetch(SERVIDOR + '/api/' + rota, { method: 'POST', headers: h, body: JSON.stringify(corpo || {}) }); j = await r.json(); }
     catch (e) { return { ok: false, erro: 'rede' }; }
     if (r.status === 401 && comLogin && tent === 0) continue; /* token velho: pega outro e tenta de novo */
-    if (!r.ok || !j || !j.ok) return { ok: false, erro: (j && j.erro) || 'rede', status: r.status };
+    if (!r.ok || !j || !j.ok) return { ok: false, erro: (j && j.erro) || 'rede', status: r.status, cod: (j && j.cod) || '', passe: (j && j.passe) || '' };
     return j;
   }
   return { ok: false, erro: 'login' };
