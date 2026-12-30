@@ -47,7 +47,7 @@ async function abre() {
   achados = null; if (v !== vez) return; $('espera').hidden = true;
   if (id) { if (r.ok) perfil(r); else erro(r.erro); }
   else if (b) { if (!r.ok) erro(r.erro); else lista(r.L.length ? 'Jogadores encontrados' : 'Resultado da busca', r.L.length ? r.L.map(x => linha(x, '')).join('') : nada(...ERRO.naoexiste)); }
-  else lista('Mais troféus entre os perfis do site', r.ok ? r.L.length ? r.L.map((x, i) => linha(x, n(x.pos) || i + 1)).join('') : nada('Ainda não tem ninguém aqui', 'Os perfis aparecem quando os jogadores escolhem mostrar no jogo.') : nada(...ERRO.rede));
+  else lista('Mais troféus', r.ok ? r.L.length ? r.L.map((x, i) => linha(x, n(x.pos) || i + 1)).join('') : nada('Seja o primeiro da lista', 'Ainda não tem nenhum perfil aqui.') : nada(...ERRO.rede));
 }
 const vai = x => { if (location.hash === '#' + x) abre(); else location.hash = x; };
 async function busca(q) {

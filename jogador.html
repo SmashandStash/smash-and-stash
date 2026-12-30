@@ -72,6 +72,24 @@ body.inicio .busca input{min-height:64px;font-size:20px}
 .pessoa .rosto{width:56px;height:56px;border-radius:15px}.pessoa b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis}
 .pos{width:34px;text-align:center;font:400 24px/1 Lilita,"Arial Black",sans-serif;color:var(--azul-esc)}
 .nada{padding:26px 20px;text-align:center}.nada b{display:block;font:400 24px/1.2 Lilita,"Arial Black",sans-serif;color:var(--azul-esc);margin-bottom:6px}
+/* vitrine da tela inicial */
+.vitrine{display:none}body.inicio .vitrine{display:grid;gap:30px;width:min(1000px,100%);margin:14px auto 0}
+.turma{display:none}body.inicio .turma{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,1.6vw,14px);width:min(760px,100%);margin:-6px auto -46px}
+.turma img{width:clamp(50px,15vw,96px);height:auto;aspect-ratio:1;flex:none;border:4px solid var(--tinta);border-radius:50%;background:radial-gradient(circle at 50% 30%,#aee1ff,#3f8cf0);box-shadow:0 0 0 3px #fff}
+.turma img:nth-child(3){width:clamp(62px,18vw,120px);box-shadow:0 0 0 4px var(--ouro)}
+.turma:has(+.pessoas[hidden]){margin-bottom:0!important;order:-1}
+body.inicio .pessoas{position:relative;border-width:4px;border-radius:24px;box-shadow:0 7px 0 var(--tinta)}body.inicio .pessoas h2{padding:16px 18px 15px;font-size:26px;text-align:center;background:linear-gradient(#2b69ee,#163a9f);border-bottom-width:4px;text-shadow:0 2px 0 var(--tinta)}
+.tem{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tem div{padding:18px 16px 20px;border:4px solid var(--tinta);border-radius:20px;color:#fff;text-align:center;background:var(--k);box-shadow:inset 0 0 0 3px #ffffff40,0 6px 0 var(--tinta)}
+.tem dt{font:400 26px/1.15 Lilita,"Arial Black",sans-serif;text-shadow:0 2px 0 var(--tinta)}.tem dd{margin:5px 0 0;font-size:17px;font-weight:700;line-height:1.35}
+.quer{padding:24px 26px 28px;border:4px solid var(--tinta);border-radius:24px;background:linear-gradient(#ffe48a,#ffc531);box-shadow:0 7px 0 var(--tinta)}
+.quer h2{margin:0 0 16px;text-align:center;font:400 clamp(26px,5vw,34px)/1.15 Lilita,"Arial Black",sans-serif}
+.quer ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:q}
+.quer li{counter-increment:q;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:18px;font-weight:800;line-height:1.35}
+.quer li::before{content:counter(q);display:grid;place-items:center;width:46px;height:46px;border:3px solid var(--tinta);border-radius:50%;background:#1d56d8;color:#fff;font:400 24px/1 Lilita,"Arial Black",sans-serif}
+.quer p{margin:18px 0 0;text-align:center;font-weight:700}.quer a{color:var(--tinta)}body.inicio .obs-jog{display:none}
+@media(max-width:800px){.tem{grid-template-columns:1fr 1fr}.quer ol{grid-template-columns:1fr}.quer{padding:20px 18px 24px}}
+@media(max-width:400px){.tem{gap:10px}.tem div{padding:14px 8px 16px}.tem dt{font-size:22px}.tem dd{font-size:15px}}
 @media(min-width:1000px){.colunas{grid-template-columns:390px minmax(0,1fr)}}
 @media(max-width:700px){
 .pessoa{grid-template-columns:auto 50px minmax(0,1fr) auto;gap:10px;padding:11px 12px;font-size:15px}.pessoa .rosto{width:50px;height:50px}.pos{width:22px}
@@ -91,7 +109,12 @@ body.inicio .busca input{min-height:64px;font-size:20px}
 <div class="nuvens" style="--cor:#f4faff"></div>
 <main class="corpo">
 <p class="espera" id="espera" role="status">Carregando...</p>
+<div class="turma" aria-hidden="true"><img src="r-arqueira.webp" width="96" height="96" alt=""><img src="r-bento.webp" width="96" height="96" alt=""><img src="r-aldeao.webp" width="96" height="96" alt=""><img src="r-luma.webp" width="96" height="96" alt=""><img src="r-sombra.webp" width="96" height="96" alt=""></div>
 <section class="quadro pessoas" id="pessoas" hidden><h2 id="tit"></h2><div id="quem"></div></section>
+<div class="vitrine">
+<dl class="tem"><div style="--k:linear-gradient(#e39a0b,#b56a00)"><dt>Troféus</dt><dd>E a posição entre os perfis</dd></div><div style="--k:linear-gradient(#2b69ee,#163a9f)"><dt>Vitórias</dt><dd>E quantas vezes foi MVP</dd></div><div style="--k:linear-gradient(#25a65a,#126b36)"><dt>Heróis</dt><dd>Os mais usados na temporada</dd></div><div style="--k:linear-gradient(#d8463d,#a3231c)"><dt>Partidas</dt><dd>As 20 últimas online</dd></div></dl>
+<section class="quer"><h2>Quer aparecer aqui?</h2><ol><li>Entre no jogo com sua conta Google</li><li>Abra Configurações e vá em Jogo</li><li>Em PERFIL NO SITE, escolha SIM</li></ol><p>Você pode mudar quando quiser. <a href="privacidade.html#perfil-no-site">Veja como funciona</a></p></section>
+</div>
 <div id="ficha" hidden><section class="perfil"><div id="p-rosto"></div><div><h2 id="p-nome"></h2><p id="p-id"></p><div class="trofeu" id="p-tr"></div></div>
 <div class="lado"><button class="botao" type="button" id="copiar">Copiar link</button></div></section>
 <div class="colunas"><div>
@@ -101,6 +124,6 @@ body.inicio .busca input{min-height:64px;font-size:20px}
 <p class="obs-jog">Só aparece aqui quem escolheu mostrar o perfil. Para mudar, abra o jogo em Configurações, Jogo, PERFIL NO SITE. <a href="privacidade.html#perfil-no-site">Veja como funciona</a></p>
 </main>
 <footer><div class="miolo"><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
-<script src="jogador.js?v=54"></script>
+<script src="jogador.js?v=56"></script>
 <script type="module" src="ajuda.js?v=55"></script>
 </body></html>

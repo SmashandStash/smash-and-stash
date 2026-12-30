@@ -57,7 +57,7 @@ if ((performance.getEntriesByType("navigation")[0] || {}).type === "reload") {
 .abertura>*{position:relative}
 .logo{width:min(430px,82vw);filter:drop-shadow(0 8px 0 #0d1b4540)}
 .abertura .letreiro{font-size:clamp(23px,6.2vw,34px);margin:8px 0 16px;line-height:1.1;font-family:Lilita,"Arial Black",sans-serif}
-.abertura .botao{z-index:2}
+.abertura .portas{z-index:2;display:flex;justify-content:center;gap:16px;max-width:100%}.portas .botao{white-space:nowrap}.portas svg{flex:none;width:1.05em;height:1.05em;margin-right:.4em}@media(max-width:560px){.abertura .portas{gap:9px}.portas .botao{padding:8px 13px 12px;min-height:56px;font-size:clamp(15px,4.6vw,20px)}}
 .selo-topo{width:min(190px,42vw);margin:-14px 0 12px;filter:drop-shadow(0 5px 0 #0d1b4540)}
 .cena{margin:auto calc(50% - 50vw) 0;width:100vw;margin-bottom:-9vw;display:flex;justify-content:center;pointer-events:none}
 .cena img{width:min(1500px,118vw);max-width:none;height:auto;flex:none}
@@ -99,7 +99,7 @@ html{scroll-padding-top:84px}
 </style>
 <div class="barra" id="barra"><div class="dentro">
  <a class="marca" href="#topo" aria-label="Voltar ao topo"><img src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"><img class="vb" src="selo.webp" width="600" height="389" alt="Village Battle"></a>
- <nav id="menu" aria-label="Menu"><a href="#video">Vídeo</a><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#duvidas">Dúvidas</a><a href="jogador.html" data-jog hidden>Jogadores</a><button type="button" id="conta-abre">Entrar</button></nav>
+ <nav id="menu" aria-label="Menu"><a href="#video">Vídeo</a><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="#duvidas">Dúvidas</a><a href="jogador.html">Jogadores</a><button type="button" id="conta-abre">Entrar</button></nav>
  <a class="botao ouro" data-beta href="#beta">Jogar o beta</a>
  <button class="abre" id="abre" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>
 </div></div>
@@ -111,8 +111,8 @@ html{scroll-padding-top:84px}
 .palco.vivo .cena{--l:100vw;--h:calc(var(--l)*.4);position:absolute;left:50%;bottom:calc(var(--h)*-.17);width:var(--l);height:var(--h);margin:0 0 0 calc(var(--l)/-2);display:block;transform-origin:50% 72%;transform:scale(calc(1.18 - var(--t,0)*.17))}
 .palco.vivo .cena img,.palco.vivo .cena canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;animation:none}
 .palco.vivo .cena img{z-index:1}.palco.vivo .ceu,.palco.vivo .cena{will-change:transform}
-.palco.vivo .abertura>h1,.palco.vivo .selo-topo,.palco.vivo .abertura>.botao{opacity:calc(1 - var(--s,0));transform:translateY(calc(var(--s,0)*-18px))}
-.palco.vivo.sumiu .abertura>.botao{visibility:hidden}
+.palco.vivo .abertura>h1,.palco.vivo .selo-topo,.palco.vivo .abertura>.portas{opacity:calc(1 - var(--s,0));transform:translateY(calc(var(--s,0)*-18px))}
+.palco.vivo.sumiu .abertura>.portas{visibility:hidden}
 .convite{display:none}
 .palco.vivo .convite{display:block;position:absolute;z-index:2;left:16px;right:16px;top:clamp(110px,22vh,230px);opacity:0;transform:scale(1.7);transition:opacity .2s,transform .2s;font-size:clamp(32px,9.2vw,76px);line-height:1.05;pointer-events:none}
 /* o texto cai com peso quando a câmera chega de frente */
@@ -126,7 +126,7 @@ html{scroll-padding-top:84px}
   <div class="ceu"></div>
   <h1><img class="logo" src="logo.webp" width="1000" height="505" alt="Smash &amp; Stash"></h1>
   <img class="selo-topo" src="selo.webp" width="600" height="389" alt="Village Battle">
-  <a class="botao ouro" data-beta href="#beta">Participar do beta</a>
+  <div class="portas"><a class="botao ouro" data-beta href="#beta">Participar do beta</a><a class="botao" href="jogador.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Buscar jogador</a></div>
   <picture class="cena"><source media="(max-width:760px)" srcset="cena-celular.webp?v=32" width="1440" height="1200"><img src="cena-larga.webp?v=32" width="2400" height="960" alt="Os nove heróis do jogo lado a lado sobre uma ilha de grama: Atlas com sua caneca, Bjorn, Nix, Diana, Chip, Flora, Cid, Vulko com uma bomba e Íris"></picture>
   <p class="letreiro convite" aria-hidden="true">Qual deles é o seu?</p>
 </header>
@@ -492,7 +492,7 @@ html{scroll-padding-top:84px}
 .resto p{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;font-size:18px;font-weight:800}
 .resto p+p{border-top:3px solid #0d1b4560}
 .resto span{display:flex;align-items:center;gap:7px}
-.ranking .obs{margin-top:22px;text-align:center;font-weight:700}
+.ver-jog{margin-top:18px;text-align:center}.ranking .obs{margin-top:22px;text-align:center;font-weight:700}
 .ranking .obs a{color:inherit}
 .duvidas{background:var(--nuvem);padding:48px 0 116px}
 .lista{width:min(780px,100%);margin:30px auto 0;display:grid;gap:12px}
@@ -518,7 +518,7 @@ html{scroll-padding-top:84px}
   <ol class="podio"><li class="lugar p1"><img src="r-rolando.webp" width="160" height="160" loading="lazy" alt=""><div class="degrau"><b>1º</b><span><svg class="gema" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2h16l6 8-14 16L2 10z" fill="#35c6ff" stroke="#0d1b45" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 2l3 8h10l3-8zM11 10l5 16 5-16z" fill="#9be8ff"/><path d="M8 2h8l-5 8H2z" fill="#d9f7ff"/></svg>250</span><small>diamantes</small></div></li><li class="lugar p2"><img src="r-maga.webp" width="160" height="160" loading="lazy" alt=""><div class="degrau"><b>2º</b><span><svg class="gema" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2h16l6 8-14 16L2 10z" fill="#35c6ff" stroke="#0d1b45" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 2l3 8h10l3-8zM11 10l5 16 5-16z" fill="#9be8ff"/><path d="M8 2h8l-5 8H2z" fill="#d9f7ff"/></svg>180</span><small>diamantes</small></div></li><li class="lugar p3"><img src="r-faisca.webp" width="160" height="160" loading="lazy" alt=""><div class="degrau"><b>3º</b><span><svg class="gema" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2h16l6 8-14 16L2 10z" fill="#35c6ff" stroke="#0d1b45" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 2l3 8h10l3-8zM11 10l5 16 5-16z" fill="#9be8ff"/><path d="M8 2h8l-5 8H2z" fill="#d9f7ff"/></svg>120</span><small>diamantes</small></div></li></ol>
   <div class="resto"><p>4º ao 7º lugar<span><svg class="gema" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2h16l6 8-14 16L2 10z" fill="#35c6ff" stroke="#0d1b45" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 2l3 8h10l3-8zM11 10l5 16 5-16z" fill="#9be8ff"/><path d="M8 2h8l-5 8H2z" fill="#d9f7ff"/></svg>60</span></p><p>8º ao 10º lugar<span><svg class="gema" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2h16l6 8-14 16L2 10z" fill="#35c6ff" stroke="#0d1b45" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 2l3 8h10l3-8zM11 10l5 16 5-16z" fill="#9be8ff"/><path d="M8 2h8l-5 8H2z" fill="#d9f7ff"/></svg>30</span></p></div>
   <p class="obs">Participar é grátis. Os valores podem mudar. <a href="termos.html">Veja as regras</a></p>
-  <form class="acha" data-jog hidden role="search"><label for="acha-q">Procure um jogador</label><div><input id="acha-q" placeholder="Nome ou ID" maxlength="20" autocomplete="off" enterkeyhint="search"><button class="botao" type="submit">Buscar</button></div></form>
+  <p class="ver-jog"><a class="botao" href="jogador.html">Buscar jogador</a></p>
  </div>
 </section>
 
@@ -665,7 +665,7 @@ html{scroll-padding-top:84px}
  <div class="morro" aria-hidden="true"></div>
 </section>
 </main>
-<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="jogador.html" data-jog hidden>Buscar jogador</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="#palavra">Palavra do dia</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p><p class="fonte-biblia">Versículos da <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener">Bíblia Livre</a> (Diego Santos, Mario Sérgio e Marco Teles), licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">CC BY 3.0 BR</a>. Alguns aparecem em parte.</p></div></footer>
+<footer><div class="miolo"><nav aria-label="Rodapé"><a href="#como-jogar">Como se joga</a><a href="#herois">Heróis</a><a href="#construcoes">Construções</a><a href="#imagens">Imagens</a><a href="#ranking">Ranking</a><a href="jogador.html">Buscar jogador</a><a href="#novidades">Novidades</a><a href="#duvidas">Dúvidas</a><a href="#palavra">Palavra do dia</a><a href="sac.html">Fale conosco</a><a href="denuncia.html">Denunciar jogador</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p><p class="fonte-biblia">Versículos da <a href="https://ebible.org/details.php?id=porbr2018" target="_blank" rel="noopener">Bíblia Livre</a> (Diego Santos, Mario Sérgio e Marco Teles), licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">CC BY 3.0 BR</a>. Alguns aparecem em parte.</p></div></footer>
 
 <style>
 /* entrada das partes ao rolar: como as construções do jogo, sendo montadas no lugar */
@@ -704,7 +704,7 @@ html{scroll-padding-top:84px}
 html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha-fala{transition:none}
 </style>
 <style>
-[data-jog][hidden]{display:none!important}.acha{width:min(520px,100%);margin:22px auto 0;text-align:left}.acha label{display:block;margin-bottom:6px;font-weight:800;font-size:18px}.acha div{display:flex;gap:10px}.acha input{flex:1;min-width:0;min-height:52px;padding:8px 16px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);font:700 18px/1.3 Nunito,sans-serif}
+
 .subir{position:fixed;left:16px;bottom:24px;z-index:49;display:grid;place-items:center;width:56px;height:56px;padding:0 0 5px;border:4px solid var(--tinta);border-radius:18px;background:linear-gradient(#ffe06a 0 46%,var(--ouro) 46%);box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -6px 0 var(--ouro-esc),0 5px 0 var(--tinta);color:var(--tinta);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(26px) scale(.7);transition:opacity .2s,visibility .2s,transform .32s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
 .subir.on{opacity:1;visibility:visible;transform:none}
 .subir:hover{filter:brightness(1.07)}.subir.on:active{transform:translateY(4px);box-shadow:inset 0 3px 0 #ffffffb0,inset 0 -3px 0 var(--ouro-esc),0 1px 0 var(--tinta);transition-duration:.06s}
@@ -1054,15 +1054,6 @@ html:not(.anima) :is(.bolha,.bolha-icone){animation:none}html:not(.anima) .bolha
   // deixa as outras imagens prontas quando a parte chega perto
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); C.forEach(c => { new Image().src = "c-" + c.k + ".webp"; }); } }, { rootMargin: "300px" }).observe(obra);
 }
-</script>
-<script>
-/* Buscar jogador: só mostra a barrinha e os links quando já existe algum perfil público */
-(() => {
-  const mostra = () => document.querySelectorAll('[data-jog]').forEach(e => { e.hidden = false; });
-  let s; try { s = sessionStorage.getItem('sas-jog'); } catch (e) {}
-  if (s === '1') mostra(); else if (s !== '0') setTimeout(() => fetch('https://smash-and-stash.lucasbatistainacio1998.workers.dev/api/jogador/topo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then(r => r.json()).then(j => { const t = j && j.ok && j.L && j.L.length > 0; try { sessionStorage.setItem('sas-jog', t ? '1' : '0'); } catch (e) {} if (t) mostra(); }).catch(() => {}), 2500);
-  const f = document.querySelector('.acha'); f.onsubmit = e => { e.preventDefault(); const q = document.getElementById('acha-q').value.trim(); if (!q) return; try { sessionStorage.setItem('sas-busca', q); } catch (x) {} location.href = 'jogador.html'; };
-})();
 </script>
 <script type="module" src="ajuda.js?v=55"></script>
 </body>
