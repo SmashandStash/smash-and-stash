@@ -1,16 +1,26 @@
 /* Administração. Quem decide se a conta pode entrar é o SERVIDOR, em cada ação (UID do ADM, e-mail verificado
    e login do Google). Esta página não guarda nenhum UID nem senha.
    Tudo o que os jogadores escreveram aparece com textContent (nunca innerHTML): código dentro de denúncia não roda aqui. */
-import { entrar, sair, quandoMudarLogin, pedir, textoErro, aviso, auth } from './conta.js?v=19';
+import { entrar, sair, quandoMudarLogin, pedir as pedirCru, textoErro, aviso, auth } from './conta.js?v=19';
+import qrcode from './qr.js?v=63';
 
 const $ = id => document.getElementById(id);
 const av = $('aviso'), lista = $('lista');
-let aba = 'den';
+let aba = 'den', papel = 'adm';
+/* sessão do autenticador: vale 12 horas e fica só nesta aba do navegador */
+const CH = 'sas-painel'; let s2 = ''; try { s2 = sessionStorage.getItem(CH) || ''; } catch (e) {}
+const guardaS2 = v => { s2 = v || ''; try { s2 ? sessionStorage.setItem(CH, s2) : sessionStorage.removeItem(CH); } catch (e) {} };
+async function pedir(rota, corpo, login) {
+  const r = await pedirCru(rota, Object.assign({}, corpo, s2 ? { s2 } : {}), login);
+  if (!r.ok && r.erro === 'fa' && !rota.startsWith('adm/fa/')) { guardaS2(''); telaCodigo(); }
+  return r;
+}
 const NOMES_MOT = { xingamento: 'Xingamento', nome: 'Nome impróprio', foto: 'Foto imprópria', trapaca: 'Trapaça/hack', atrapalha: 'Atrapalhou o time', golpe: 'Golpe/ameaça', outro: 'Outro' };
 const NOMES_ASS = { duvida: 'Dúvida', erro: 'Erro no jogo', conta: 'Minha conta', compra: 'Compra', denuncia: 'Aviso de jogador', outro: 'Outro' };
 
 /* erros com texto próprio para o painel */
-const ERROS_ADM = { voce: 'Essa é a sua conta. Você não pode punir a si mesmo.', motivo: 'Escreva o motivo, com pelo menos 3 letras.', horas: 'O servidor não aceitou esse tempo. Escolha outro.', dias: 'O servidor não aceitou esse tempo. Escolha outro.', falha: 'O servidor não conseguiu salvar. Tente de novo.', tipo: 'Escolha diamantes ou moedas.', qtd: 'O servidor não aceitou essa quantidade.', pedido: 'Não deu certo. Atualize a página e tente de novo.' };
+const ERROS_ADM = { voce: 'Essa é a sua conta. Você não pode punir a si mesmo.', motivo: 'Escreva o motivo, com pelo menos 3 letras.', horas: 'O servidor não aceitou esse tempo. Escolha outro.', dias: 'O servidor não aceitou esse tempo. Escolha outro.', falha: 'O servidor não conseguiu salvar. Tente de novo.', tipo: 'Escolha diamantes ou moedas.', qtd: 'O servidor não aceitou essa quantidade.', pedido: 'Não deu certo. Atualize a página e tente de novo.',
+  fa: 'Sua entrada venceu. Digite o código do autenticador de novo.', cod: 'Código errado ou já usado. Espere aparecer o próximo no aplicativo e tente de novo.', castigo: 'Muitos códigos errados. Espere 15 minutos e tente de novo.', dono: 'Esse ID ainda não entrou online com essa conta Google. Peça para a pessoa abrir o jogo online uma vez.', equipe: 'Essa pessoa é da equipe. Só o administrador pode silenciar.', doadm: 'Esse silenciamento foi feito pelo administrador. Só ele pode mudar.', limite: 'O limite é de 20 moderadores.' };
 const erroAdm = e => ERROS_ADM[e] || textoErro(e);
 
 /* cria elementos só com texto */
@@ -21,7 +31,7 @@ function botao(texto, fn) { const b = el('button', 'botao', texto); b.type = 'bu
 $('entrar').onclick = async () => {
   try { await entrar(); } catch (e) { if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') aviso($('avisoPorta'), 'erro', 'Não foi possível entrar com o Google.'); }
 };
-$('sair').onclick = () => sair();
+$('sair').onclick = async () => { if (s2) await pedirCru('adm/fa/sai', { s2 }, true); guardaS2(''); sair(); };
 $('recarregar').onclick = () => carregar();
 document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
   aba = b.dataset.aba; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); $('onde').textContent = b.dataset.nome; const pronto = carregar(); entra(lista);
@@ -30,22 +40,55 @@ document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
 function entra(e) { e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra'); }
 
 quandoMudarLogin(async u => {
-  $('porta').hidden = !!u; $('painel').hidden = true;
-  lista.replaceChildren(); aviso(av, '', '');
+  $('porta').hidden = !!u; $('painel').hidden = true; $('fa').hidden = true; lista.replaceChildren(); aviso(av, '', '');
   if (!u) return;
-  aba = 'den'; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.aba === 'den'))); $('onde').textContent = 'Denúncias do site';
-  const r = await pedir('adm/lista', { tipo: 'den' }, true);
-  if (!r.ok) {
-    $('porta').hidden = false;
-    aviso($('avisoPorta'), 'erro', r.erro === 'proibido' ? 'Esta conta não tem acesso. Saindo...' : textoErro(r.erro));
-    setTimeout(() => sair(), 2500); return;
-  }
-  $('quem').textContent = u.email || 'ADM'; $('painel').hidden = false; entra($('painel')); desenha(r.L);
+  const r = await pedir('adm/eu', {}, true);
+  /* servidor antigo, ainda sem autenticador: abre como antes */
+  if (!r.ok && r.erro === 'rota') { papel = 'adm'; abre(); return; }
+  if (!r.ok) { $('porta').hidden = false; aviso($('avisoPorta'), 'erro', r.erro === 'proibido' ? 'Esta conta não tem acesso. Saindo...' : textoErro(r.erro)); if (r.erro === 'proibido') setTimeout(() => sair(), 2500); return; }
+  papel = r.papel;
+  if (r.fa === 'ok') abre(); else if (r.fa === 'novo') telaLigar(); else telaCodigo();
 });
+async function abre() {
+  const u = auth.currentUser; if (!u) return;
+  $('fa').hidden = true; $('faCorpo').replaceChildren(); $('porta').hidden = true;
+  document.querySelectorAll('[data-adm]').forEach(x => { x.hidden = papel !== 'adm'; });
+  document.querySelector('h1').textContent = papel === 'adm' ? 'Administração' : 'Moderação';
+  aba = 'den'; document.querySelectorAll('[data-aba]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.aba === 'den'))); $('onde').textContent = 'Denúncias do site';
+  $('quem').textContent = (u.email || 'Equipe') + (papel === 'mod' ? ' (moderador)' : ''); $('painel').hidden = false; entra($('painel')); await carregar();
+}
+/* ===== autenticador ===== */
+function campoCodigo(botaoTx, fn, reserva) {
+  const f = el('form', 'fa-form'), l = el('label', '', reserva ? 'Código do aplicativo (6 números) ou código de reserva' : 'Código de 6 números'), i = el('input'), a = el('p', 'aviso'), b = el('button', 'botao ouro', botaoTx);
+  f.noValidate = true; i.type = 'text'; i.maxLength = 14; i.autocomplete = 'one-time-code'; if (!reserva) i.inputMode = 'numeric'; i.placeholder = '123456'; l.append(i); a.hidden = true; a.setAttribute('role', 'status'); b.type = 'submit'; f.append(l, a, b);
+  f.onsubmit = async e => { e.preventDefault(); const cod = i.value.replace(/[^a-z0-9]/gi, ''); if (!cod) { aviso(a, 'erro', 'Digite o código.'); return; } b.disabled = true; aviso(a, 'enviando', 'Conferindo...'); const r = await fn(cod); b.disabled = false; if (r && !r.ok) { aviso(a, 'erro', erroAdm(r.erro)); i.select(); } };
+  return f;
+}
+function mostraFa(titulo, ...filhos) { $('painel').hidden = true; $('porta').hidden = true; $('faT').textContent = titulo; $('faCorpo').replaceChildren(...filhos); $('fa').hidden = false; const i = $('faCorpo').querySelector('input'); if (i) i.focus({ preventScroll: true }); }
+function telaCodigo() {
+  mostraFa('Código do autenticador', el('p', '', 'Abra o aplicativo autenticador no celular e digite o código do Smash & Stash.'), campoCodigo('Entrar', async cod => { const r = await pedir('adm/fa/entra', { cod }, true); if (r.ok) { guardaS2(r.s2); await abre(); if (r.faltam < 3) aviso(av, 'info', 'Códigos de reserva que sobraram: ' + r.faltam + '.'); } return r; }, true));
+}
+async function telaLigar() {
+  mostraFa('Proteger o painel', el('p', '', 'Preparando...'));
+  const r = await pedir('adm/fa/novo', {}, true); if (!r.ok) { mostraFa('Proteger o painel', el('p', '', erroAdm(r.erro))); return; }
+  const u = auth.currentUser, url = 'otpauth://totp/' + encodeURIComponent('Smash & Stash:' + (u && u.email || 'painel')) + '?secret=' + r.s + '&issuer=' + encodeURIComponent('Smash & Stash') + '&algorithm=SHA1&digits=6&period=30';
+  const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), cv = el('canvas', 'fa-qr'), e = 6, m = 4; cv.width = cv.height = (n + m * 2) * e; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Código QR para o aplicativo autenticador');
+  const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000'; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) x.fillRect((b + m) * e, (a + m) * e, e, e);
+  const ol = el('ol', 'fa-passos'); ol.append(el('li', '', 'Instale o Google Authenticator no celular.'), el('li', '', 'Nele, toque em + e em Ler código QR. Aponte para o quadrado abaixo.'), el('li', '', 'Digite aqui os 6 números que aparecerem.'));
+  const chave = el('p', 'fa-chave', r.s.match(/.{4}/g).join(' ')), link = el('a', 'fa-link', 'Está no celular? Toque aqui para abrir o autenticador'); link.href = url;
+  mostraFa('Proteger o painel', ol, cv, el('p', 'dica-campo', 'Se não conseguir ler o quadrado, escolha Inserir chave e digite:'), chave, link, el('p', 'dica-campo', 'Não mande print desta tela para ninguém.'), campoCodigo('Ligar proteção', async cod => { const k = await pedir('adm/fa/liga', { cod }, true); if (k.ok) { guardaS2(k.s2); telaReserva(k.rec); } return k; }));
+}
+function telaReserva(rec) {
+  const tx = rec.map(c => c.slice(0, 5) + '-' + c.slice(5)).join('\n'), ac = el('div', 'acoes'), a = el('p', 'aviso'); a.hidden = true;
+  const bc = botao('Copiar códigos', async () => { try { await navigator.clipboard.writeText(tx); aviso(a, 'ok', 'Copiado. Guarde em um lugar seguro.'); } catch (e) { aviso(a, 'info', 'Selecione os códigos e copie.'); } }), be = botao('Já guardei, abrir o painel', () => abre()); be.classList.add('ouro'); ac.append(bc, be);
+  mostraFa('Guarde os códigos de reserva', el('p', '', 'Eles servem para entrar se você perder o celular. Cada um funciona uma vez. Esta tela não aparece de novo.'), el('pre', 'fa-rec', tx), a, ac);
+}
 
 async function carregar() {
   lista.replaceChildren();
   if (aba === 'banir') { formBanir(); return; }
+  if (aba === 'hist') { formHist(); return; }
+  if (aba === 'mods') { await moderadores(); return; }
   if (aba === 'presente') { await presentes(); return; }
   if (aba === 'desemp') { await desempenho(); return; }
   if (aba === 'vaga') { await vagas(); return; }
@@ -78,7 +121,7 @@ function abrePunir(tipo, alvo, nome) {
   $('punirT').textContent = mudo ? 'Silenciar chat' : 'Banir jogador';
   $('punirQuem').textContent = (nome ? nome + ' (' + alvo + ')' : alvo);
   $('punirOque').textContent = mudo ? 'Ele continua jogando, só não consegue escrever no chat.' : 'Ele não consegue jogar online até o prazo acabar.';
-  chips($('punirTempo'), mudo ? HORAS : DIAS, 'tempo'); $('punirMotivo').value = '';
+  chips($('punirTempo'), mudo ? (papel === 'mod' ? HORAS.filter(x => x[0] && x[0] <= 168) : HORAS) : DIAS, 'tempo'); $('punirMotivo').value = '';
   $('punirVai').textContent = mudo ? 'Silenciar' : 'Banir'; aviso($('punirAviso'), '', ''); $('punir').showModal();
 }
 const banir = (alvo, nome) => abrePunir('ban', alvo, nome), silenciar = (alvo, nome) => abrePunir('mudo', alvo, nome);
@@ -124,15 +167,14 @@ function caixa(x) { const c = el('article', 'item' + (x.st === 'novo' ? ' novo' 
 function itemDen(x) {
   const c = caixa(x), cab = el('div', 'cab');
   cab.append(el('span', '', 'Denunciado: ' + x.alvoNm + ' (' + x.alvo + ')'), el('span', 'tag ' + (x.st === 'novo' ? 'n' : 'v'), x.st === 'novo' ? 'nova' : 'analisada'));
-  c.append(cab, el('p', 'meta', data(x.t) + ' · por ' + (x.deNm || '-') + (x.deId ? ' (' + x.deId + ')' : '')));
+  c.append(cab, el('p', 'meta', data(x.t) + (papel === 'adm' ? ' · por ' + (x.deNm || '-') + (x.deId ? ' (' + x.deId + ')' : '') : '')));
   c.append(el('p', '', 'Motivos: ' + (x.motivos || []).map(m => NOMES_MOT[m] || m).join(', ')), el('div', 'tx', x.texto));
   const chat = el('div'), ac = el('div', 'acoes');
   ac.append(
     botao(x.st === 'novo' ? 'Marcar analisada' : 'Voltar para nova', () => acao('adm/marca', { k: x.k, st: x.st === 'novo' ? 'analisado' : 'novo' }, 'Pronto.')),
     botao('Ver conversas', () => verChat(x.alvo, chat)),
     botao('Silenciar chat', () => silenciar(x.alvo, x.alvoNm)),
-    botao('Banir', () => banir(x.alvo, x.alvoNm)),
-    botao('Apagar', () => apagar(x.k, 'esta denúncia')));
+    botao('Ver histórico', () => verHist(x.alvo, chat)), ...(papel === 'adm' ? [botao('Banir', () => banir(x.alvo, x.alvoNm)), botao('Apagar', () => apagar(x.k, 'esta denúncia'))] : []));
   c.append(ac, chat); return c;
 }
 function itemJogo(x) {
@@ -172,7 +214,7 @@ function itemBan(x) {
   const c = caixa({}), mudo = aba === 'mudo';
   const dia = /^\d{4}-\d\d-\d\d$/.test(x.ate) ? x.ate.split('-').reverse().join('/') : x.ate;
   const fim = x.ate === 'sempre' ? 'para sempre' : mudo ? 'até ' + data(x.ate) + ' (faltam ' + falta(+x.ate) + ')' : 'até ' + dia;
-  c.append(el('div', 'cab', (x.nome || 'Jogador') + ' (' + x.k + ')'), el('p', 'meta', 'Desde ' + data(x.t) + ' · ' + fim), el('div', 'tx', x.motivo));
+  c.append(el('div', 'cab', (x.nome || 'Jogador') + ' (' + x.k + ')'), el('p', 'meta', 'Desde ' + data(x.t) + ' · ' + fim + (x.por ? ' · por ' + x.por : '')), el('div', 'tx', x.motivo));
   const ac = el('div', 'acoes'), oque = mudo ? 'silenciamento' : 'banimento';
   if (mudo) ac.append(botao('Mudar prazo', () => silenciar(x.k, x.nome)));
   ac.append(botao('Tirar ' + oque, async () => {
@@ -184,14 +226,38 @@ function itemBan(x) {
 }
 function itemLog(x) {
   const c = caixa({});
-  c.append(el('div', 'cab', data(x.t) + ' · ' + x.acao), el('p', 'meta', [x.nome, x.alvo, x.qtd ? 'presente: ' + num(x.qtd) + ' ' + (x.tipo || '') : x.acao === 'silenciou' ? 'tempo: ' + (tempo(HORAS, Number(x.horas)) || x.horas + ' h').toLowerCase() : x.acao === 'baniu' ? 'tempo: ' + (Number(x.dias) ? x.dias + ' dia(s)' : 'para sempre') : '', x.motivo ? 'motivo: ' + x.motivo : ''].filter(Boolean).join(' · ')));
+  c.append(el('div', 'cab', data(x.t) + ' · ' + x.acao), el('p', 'meta', [x.nome, x.alvo, x.qtd ? 'presente: ' + num(x.qtd) + ' ' + (x.tipo || '') : x.acao === 'silenciou' ? 'tempo: ' + (tempo(HORAS, Number(x.horas)) || x.horas + ' h').toLowerCase() : x.acao === 'baniu' ? 'tempo: ' + (Number(x.dias) ? x.dias + ' dia(s)' : 'para sempre') : '', x.motivo ? 'motivo: ' + x.motivo : '', x.por ? 'por ' + x.por : ''].filter(Boolean).join(' · ')));
   return c;
+}
+/* ===== histórico de partidas (também o escondido) ===== */
+const HEROI = { aldeao: 'Chip', bento: 'Atlas', urso: 'Bjorn', arqueira: 'Diana', luma: 'Flora', rolando: 'Cid', faisca: 'Vulko', sombra: 'Nix', maga: 'Íris' };
+async function verHist(id, onde) {
+  onde.replaceChildren(el('p', 'meta', 'Carregando...')); const r = await pedir('adm/hist', { id }, true); onde.replaceChildren();
+  if (!r.ok) { onde.append(el('p', 'meta', erroAdm(r.erro))); return; }
+  const T = r.temp || {}; onde.append(el('div', 'cab', (r.nm || 'Jogador') + ' (' + id + ')'), el('p', 'meta', (r.publico ? 'Histórico visível para todos' : 'Histórico escondido: só a equipe vê') + ' · ' + num(r.tr) + ' troféus · ' + num(T.pj) + ' partidas, ' + num(T.v) + ' vitórias, ' + num(T.mvp) + ' MVP na temporada'));
+  if (!(r.part || []).length) { onde.append(el('p', 'meta', 'Nenhuma partida online terminada nos últimos 40 dias.')); return; }
+  onde.append(tabela(['Dia', 'Resultado', 'Herói', 'Abates / mortes / ajudas', 'Duração', 'Com quem jogou'], r.part.map(p => [String(p.dia || '').split('-').reverse().join('/'), p.venceu === p.time ? 'Vitória' : 'Derrota', (HEROI[p.h] || p.h) + (p.mvp ? ' (MVP)' : ''), p.ab + ' / ' + p.mo + ' / ' + p.as, Math.floor(p.seg / 60) + ':' + String(p.seg % 60).padStart(2, '0'), (p.jog || []).filter(j => !j.bot).map(j => j.nm).join(', ') || 'só bots'])));
+}
+function formHist() {
+  const c = el('div', 'ficha'), l = el('label', '', 'ID do jogador (começa com L)'), i = el('input'), saida = el('div', 'item largo'); i.type = 'text'; i.maxLength = 12; i.placeholder = 'L4b9x2k'; l.append(i); saida.hidden = true;
+  const vai = () => { const v = i.value.trim(); if (!ehId(v)) { aviso(av, 'erro', textoErro('id')); return; } aviso(av, '', ''); saida.hidden = false; return verHist(v, saida); };
+  i.onkeydown = e => { if (e.key === 'Enter') vai(); }; c.append(l, botao('Ver histórico', vai)); lista.append(c, saida);
+}
+/* ===== moderadores (só o ADM) ===== */
+async function moderadores() {
+  aviso(av, 'enviando', 'Carregando...'); const r = await pedir('adm/mod/lista', {}, true); if (aba !== 'mods') return; if (!r.ok) { aviso(av, 'erro', erroAdm(r.erro)); return; } aviso(av, '', '');
+  const c = el('div', 'ficha'), l = el('label', '', 'ID do novo moderador (começa com L)'), i = el('input'); i.type = 'text'; i.maxLength = 12; i.placeholder = 'L4b9x2k'; l.append(i);
+  const b = botao('Colocar como moderador', async () => { const v = i.value.trim(); if (!ehId(v)) { aviso(av, 'erro', textoErro('id')); return; } if (!confirm('Colocar ' + v + ' como moderador? Ele vai ver denúncias, conversas das salas e históricos escondidos.')) return; await acao('adm/mod/poe', { alvo: v }, 'Pronto! Mande o endereço deste painel para a pessoa. Ela entra com a mesma conta Google do jogo.'); }); b.classList.add('ouro');
+  c.append(el('p', 'dica-campo', 'O moderador vê denúncias do site, conversas das salas e históricos, e silencia por até 7 dias. Não bane, não envia presente e não apaga nada. O que ele faz fica no Registro.'), l, b); lista.append(c);
+  if (!r.L.length) lista.append(el('p', 'vazio', 'Nenhum moderador ainda.'));
+  for (const m of r.L) { const x = caixa({}), ac = el('div', 'acoes'), cab = el('div', 'cab'); cab.append(el('span', '', m.nm + ' (' + m.id + ')'), el('span', 'tag ' + (m.fa ? 'v' : 'm'), m.fa ? 'autenticador ligado' : 'ainda não entrou')); x.append(cab, el('p', 'meta', 'Desde ' + data(m.t)));
+    if (m.fa) ac.append(botao('Perdeu o celular', async () => { if (confirm('Zerar o autenticador de ' + m.nm + '? Na próxima entrada ele configura de novo.')) await acao('adm/mod/zera', { alvo: m.id }, 'Autenticador zerado.'); })); ac.append(botao('Tirar da equipe', async () => { if (confirm('Tirar ' + m.nm + ' da moderação? O acesso acaba na hora.')) await acao('adm/mod/tira', { alvo: m.id }, 'Moderador removido.'); })); x.append(ac); lista.append(x); }
 }
 function formBanir() {
   const c = el('div', 'ficha');
   const lb = el('label', '', 'ID do jogador (começa com L)'), inp = el('input'); inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'L4b9x2k'; lb.append(inp);
   const vai = fn => () => { const v = inp.value.trim(); if (!v) { aviso(av, 'erro', textoErro('id')); return; } fn(v, ''); };
-  c.append(lb, botao('Silenciar chat', vai(silenciar)), botao('Banir', vai(banir)));
+  c.append(lb, botao('Silenciar chat', vai(silenciar)), ...(papel === 'adm' ? [botao('Banir', vai(banir))] : []));
   lista.append(c);
 }
 

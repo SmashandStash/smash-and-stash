@@ -111,6 +111,11 @@ body:has(#painel:not([hidden])) .topo .letreiro{margin-top:4px;font-size:40px}
 .prontos{display:flex;flex-wrap:wrap;gap:8px}
 .prontos button{min-height:44px;padding:6px 14px;border:2px solid #ffffff80;border-radius:999px;color:#fff;background:none;font:700 15px/1.2 Nunito,sans-serif;cursor:pointer}
 .prontos button:hover{background:#0d1b4570}
+[data-adm][hidden]{display:none!important}
+#fa h2{font-size:30px;text-shadow:0 3px 0 var(--tinta)}#faCorpo,.fa-form{display:grid;gap:14px}
+.fa-passos{margin:0;padding-left:24px;display:grid;gap:6px}.fa-qr{width:min(260px,100%);height:auto;justify-self:center;border-radius:14px;image-rendering:pixelated}
+.fa-chave,.fa-rec{margin:0;padding:12px;border-radius:12px;background:#0d1b4580;color:#fff;font:700 18px/1.6 ui-monospace,monospace;text-align:center;overflow-wrap:anywhere;user-select:all}
+.fa-rec{columns:2}#fa .fa-link{color:#ffe06a}#fa .acoes{display:flex;flex-wrap:wrap;gap:10px}#lista>.item.largo{grid-column:1/-1}
 .vazio{padding:16px;text-align:center;font-weight:800;color:var(--azul-esc)}
 </style>
 </head>
@@ -122,28 +127,29 @@ body:has(#painel:not([hidden])) .topo .letreiro{margin-top:4px;font-size:40px}
 <div class="nuvens" style="--cor:#f4faff"></div>
 <main class="texto">
  <div class="ficha" id="porta">
-  <p>Área restrita da equipe. Entre com a conta Google de administração.</p>
+  <p>Área restrita da equipe. Entre com a sua conta Google.</p>
   <button class="google" type="button" id="entrar"><img src="google.png" width="24" height="24" alt=""><span>Fazer login com o Google</span></button>
   <p class="aviso" id="avisoPorta" role="status" aria-live="polite" hidden></p>
  </div>
+ <div class="ficha" id="fa" hidden><h2 id="faT"></h2><div id="faCorpo"></div></div>
  <section id="painel" hidden>
   <div class="selo" style="color:#fff;background:var(--azul-esc)"><span>Conectado como <b id="quem"></b></span><button class="botao" type="button" id="sair">Sair</button><button class="botao" type="button" id="recarregar">Atualizar</button></div>
   <nav class="abas" aria-label="Seções">
    <section class="grupo den" aria-labelledby="g-den">
     <h2 id="g-den"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.500H5"/></svg>Denúncias</h2>
-    <div><button class="botao" type="button" data-aba="den" data-nome="Denúncias do site" aria-pressed="true">Do site</button><button class="botao" type="button" data-aba="jogo" data-nome="Denúncias do jogo" aria-pressed="false">Do jogo</button></div>
+    <div><button class="botao" type="button" data-aba="den" data-nome="Denúncias do site" aria-pressed="true">Do site</button><button class="botao" type="button" data-adm data-aba="jogo" data-nome="Denúncias do jogo" aria-pressed="false">Do jogo</button></div>
    </section>
    <section class="grupo pun" aria-labelledby="g-pun">
     <h2 id="g-pun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Punições</h2>
-    <div><button class="botao" type="button" data-aba="ban" data-nome="Banidos" aria-pressed="false">Banidos</button><button class="botao" type="button" data-aba="mudo" data-nome="Silenciados" aria-pressed="false">Silenciados</button><button class="botao" type="button" data-aba="banir" data-nome="Punir por ID" aria-pressed="false">Punir por ID</button></div>
+    <div><button class="botao" type="button" data-adm data-aba="ban" data-nome="Banidos" aria-pressed="false">Banidos</button><button class="botao" type="button" data-aba="mudo" data-nome="Silenciados" aria-pressed="false">Silenciados</button><button class="botao" type="button" data-aba="banir" data-nome="Punir por ID" aria-pressed="false">Punir por ID</button></div>
    </section>
-   <section class="grupo gente" aria-labelledby="g-gente">
+   <section class="grupo gente" data-adm aria-labelledby="g-gente">
     <h2 id="g-gente"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.500 7l8.500 6 8.500-6"/></svg>Beta e mensagens</h2>
     <div><button class="botao" type="button" data-aba="vaga" data-nome="Vagas do beta" aria-pressed="false">Vagas do beta</button><button class="botao" type="button" data-aba="testers" data-nome="Lista para o Play Console" aria-pressed="false">Lista do Play Console</button><button class="botao" type="button" data-aba="sac" data-nome="Fale conosco" aria-pressed="false">Fale conosco</button></div>
    </section>
    <section class="grupo jg" aria-labelledby="g-jg">
     <h2 id="g-jg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.500v4M5 12.500h4M15.500 12.500h.01M18.500 12.500h.01"/></svg>Jogo</h2>
-    <div><button class="botao" type="button" data-aba="presente" data-nome="Enviar presente" aria-pressed="false">Enviar presente</button><button class="botao" type="button" data-aba="desemp" data-nome="Desempenho" aria-pressed="false">Desempenho</button><button class="botao" type="button" data-aba="log" data-nome="Registro" aria-pressed="false">Registro</button></div>
+    <div><button class="botao" type="button" data-adm data-aba="presente" data-nome="Enviar presente" aria-pressed="false">Enviar presente</button><button class="botao" type="button" data-adm data-aba="desemp" data-nome="Desempenho" aria-pressed="false">Desempenho</button><button class="botao" type="button" data-adm data-aba="log" data-nome="Registro" aria-pressed="false">Registro</button><button class="botao" type="button" data-aba="hist" data-nome="Histórico de partidas" aria-pressed="false">Histórico</button><button class="botao" type="button" data-adm data-aba="mods" data-nome="Moderadores" aria-pressed="false">Moderadores</button></div>
    </section>
   </nav>
   <h2 class="onde" id="onde">Denúncias do site</h2>
@@ -164,7 +170,7 @@ body:has(#painel:not([hidden])) .topo .letreiro{margin-top:4px;font-size:40px}
  </form>
 </dialog>
 <footer><div class="miolo"><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></nav><p>Smash &amp; Stash: Village Battle. Criado por Lucas (Taka).</p></div></footer>
-<script type="module" src="admin.js?v=62"></script>
+<script type="module" src="admin.js?v=63"></script>
 <script type="module" src="ajuda.js?v=55"></script>
 </body>
 </html>
