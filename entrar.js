@@ -20,7 +20,7 @@ async function mudou(u) {
   if (r.ok && r.id) { $('conta-nome').textContent = r.nm; $('conta-id').textContent = 'Seu ID: ' + r.id; }
   else if (r.ok) $('conta-id').textContent = 'Esta conta ainda não tem perfil no jogo.';
   else { $('conta-id').textContent = ''; erro(c.textoErro(r.erro)); return; }
-  const a = await c.pedir('adm/lista', { tipo: 'den' }, true); if (n !== vez) return;
+  const a = await c.pedir('adm/eu', {}, true); if (n !== vez) return;
   $('conta-painel').hidden = !a.ok;
 }
 
