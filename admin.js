@@ -20,7 +20,7 @@ const NOMES_ASS = { duvida: 'Dúvida', erro: 'Erro no jogo', conta: 'Minha conta
 
 /* erros com texto próprio para o painel */
 const ERROS_ADM = { voce: 'Essa é a sua conta. Você não pode punir a si mesmo.', motivo: 'Escreva o motivo, com pelo menos 3 letras.', horas: 'O servidor não aceitou esse tempo. Escolha outro.', dias: 'O servidor não aceitou esse tempo. Escolha outro.', falha: 'O servidor não conseguiu salvar. Tente de novo.', tipo: 'Escolha diamantes ou moedas.', qtd: 'O servidor não aceitou essa quantidade.', pedido: 'Não deu certo. Atualize a página e tente de novo.',
-  fa: 'Sua entrada venceu. Digite o código do autenticador de novo.', cod: 'Código errado ou já usado. Espere aparecer o próximo no aplicativo e tente de novo.', castigo: 'Muitos códigos errados. Espere 15 minutos e tente de novo.', dono: 'Esse ID ainda não entrou online com essa conta Google. Peça para a pessoa abrir o jogo online uma vez.', equipe: 'Essa pessoa é da equipe. Só o administrador pode silenciar.', doadm: 'Esse silenciamento foi feito pelo administrador. Só ele pode mudar.', limite: 'O limite é de 20 moderadores.' };
+  fa: 'Sua entrada venceu. Digite o código do autenticador de novo.', cod: 'Código errado ou já usado. Espere aparecer o próximo no aplicativo e tente de novo.', castigo: 'Muitos códigos errados. Espere 15 minutos e tente de novo.', dono: 'Esse ID ainda não entrou online com essa conta Google. Peça para a pessoa abrir o jogo online uma vez.', equipe: 'Essa pessoa é da equipe. Só o administrador pode silenciar.', doadm: 'Esse silenciamento foi feito pelo administrador. Só ele pode mudar.', limite: 'O limite é de 20 moderadores.', japediu: 'Já existe um pedido de banimento para esse jogador.', limitedia: 'Você chegou ao limite de 20 pedidos por dia.' };
 const erroAdm = e => ERROS_ADM[e] || textoErro(e);
 
 /* cria elementos só com texto */
@@ -89,6 +89,7 @@ async function carregar() {
   if (aba === 'banir') { formBanir(); return; }
   if (aba === 'hist') { formHist(); return; }
   if (aba === 'mods') { await moderadores(); return; }
+  if (aba === 'fa') { minhaEntrada(); return; }
   if (aba === 'presente') { await presentes(); return; }
   if (aba === 'desemp') { await desempenho(); return; }
   if (aba === 'vaga') { await vagas(); return; }
@@ -116,13 +117,14 @@ let castigo = null;
 function chips(onde, itens, nome) {
   onde.replaceChildren(...itens.map(([v, t]) => { const l = el('label'), r = el('input'); r.type = 'radio'; r.name = nome; r.value = String(v); l.append(r, document.createTextNode(t)); return l; }));
 }
-function abrePunir(tipo, alvo, nome) {
-  const mudo = tipo === 'mudo'; castigo = { mudo, alvo, nome: nome || '' };
-  $('punirT').textContent = mudo ? 'Silenciar chat' : 'Banir jogador';
+function abrePunir(tipo, alvo, nome, ped) {
+  const mudo = tipo === 'mudo'; const pede = !mudo && papel === 'mod'; castigo = { mudo, alvo, nome: nome || '', pede, ped: ped ? ped.k : '' };
+  $('punirT').textContent = mudo ? 'Silenciar chat' : pede ? 'Pedir banimento' : 'Banir jogador';
   $('punirQuem').textContent = (nome ? nome + ' (' + alvo + ')' : alvo);
-  $('punirOque').textContent = mudo ? 'Ele continua jogando, só não consegue escrever no chat.' : 'Ele não consegue jogar online até o prazo acabar.';
-  chips($('punirTempo'), mudo ? (papel === 'mod' ? HORAS.filter(x => x[0] && x[0] <= 168) : HORAS) : DIAS, 'tempo'); $('punirMotivo').value = '';
-  $('punirVai').textContent = mudo ? 'Silenciar' : 'Banir'; aviso($('punirAviso'), '', ''); $('punir').showModal();
+  $('punirOque').textContent = mudo ? 'Ele continua jogando, só não consegue escrever no chat.' : pede ? 'O pedido vai para o administrador. O jogador só é banido se ele aprovar.' : 'Ele não consegue jogar online até o prazo acabar.';
+  chips($('punirTempo'), mudo ? (papel === 'mod' ? HORAS.filter(x => x[0] && x[0] <= 168) : HORAS) : DIAS, 'tempo'); $('punirMotivo').value = ped ? ped.motivo : '';
+  $('punirVai').textContent = mudo ? 'Silenciar' : pede ? 'Enviar pedido' : 'Banir';
+  if (ped) { const r = document.querySelector('#punirTempo input[value="' + Number(ped.dias) + '"]'); if (r) r.checked = true; } aviso($('punirAviso'), '', ''); $('punir').showModal();
 }
 const banir = (alvo, nome) => abrePunir('ban', alvo, nome), silenciar = (alvo, nome) => abrePunir('mudo', alvo, nome);
 $('punirProntos').append(...MOTIVOS.map(m => { const b = el('button', '', m); b.type = 'button'; b.onclick = () => { $('punirMotivo').value = m; aviso($('punirAviso'), '', ''); }; return b; }));
@@ -133,12 +135,12 @@ $('punirForm').onsubmit = async e => {
   if (!m) { aviso(pa, 'erro', 'Escolha o tempo.'); return; }
   if (motivo.length < 3) { aviso(pa, 'erro', 'Escreva o motivo.'); return; }
   const n = Number(m.value), quem = p.nome || p.alvo, t = tempo(p.mudo ? HORAS : DIAS, n).toLowerCase();
-  if (n === 0 && !confirm((p.mudo ? 'Silenciar ' : 'Banir ') + quem + ' PARA SEMPRE?')) return;
+  if (n === 0 && !p.pede && !confirm((p.mudo ? 'Silenciar ' : 'Banir ') + quem + ' PARA SEMPRE?')) return;
   const b = $('punirVai'); b.disabled = true; aviso(pa, 'enviando', 'Enviando...');
-  const r = p.mudo ? await pedir('adm/mudo', { alvo: p.alvo, nome: p.nome, horas: n, motivo }, true) : await pedir('adm/ban', { alvo: p.alvo, nome: p.nome, dias: n, motivo }, true);
+  const r = p.mudo ? await pedir('adm/mudo', { alvo: p.alvo, nome: p.nome, horas: n, motivo }, true) : await pedir(p.pede ? 'adm/ban/pede' : 'adm/ban', { alvo: p.alvo, nome: p.nome, dias: n, motivo, ped: p.ped }, true);
   b.disabled = false;
   if (!r.ok) { aviso(pa, 'erro', erroAdm(r.erro)); return; }
-  $('punir').close(); const ok = quem + (p.mudo ? ' foi silenciado ' : ' foi banido ') + (n ? 'por ' + t : t) + '.';
+  $('punir').close(); const ok = p.pede ? 'Pedido enviado. O administrador vai decidir.' : quem + (p.mudo ? ' foi silenciado ' : ' foi banido ') + (n ? 'por ' + t : t) + '.';
   await carregar(); aviso(av, 'ok', ok);
 };
 async function apagar(k, oque) {
@@ -161,7 +163,7 @@ function desenha(L) {
   if (!L || !L.length) { lista.append(el('p', 'vazio', 'Nada por aqui. Tudo tranquilo!')); return; }
   if (aba === 'ban' || aba === 'mudo') L = semRepetir(L);
   if (aba === 'sac') { L = L.filter(x => !leVaga(x)); if (!L.length) { lista.append(el('p', 'vazio', 'Nenhuma mensagem. Os pedidos de vaga ficam na aba Vagas do beta.')); return; } }
-  for (const x of L) lista.append(({ den: itemDen, jogo: itemJogo, sac: itemSac, ban: itemBan, mudo: itemBan, log: itemLog })[aba](x));
+  for (const x of L) lista.append(({ den: itemDen, jogo: itemJogo, sac: itemSac, ban: itemBan, mudo: itemBan, log: itemLog, pban: itemPedido })[aba](x));
 }
 function caixa(x) { const c = el('article', 'item' + (x.st === 'novo' ? ' novo' : '')); return c; }
 function itemDen(x) {
@@ -174,7 +176,7 @@ function itemDen(x) {
     botao(x.st === 'novo' ? 'Marcar analisada' : 'Voltar para nova', () => acao('adm/marca', { k: x.k, st: x.st === 'novo' ? 'analisado' : 'novo' }, 'Pronto.')),
     botao('Ver conversas', () => verChat(x.alvo, chat)),
     botao('Silenciar chat', () => silenciar(x.alvo, x.alvoNm)),
-    botao('Ver histórico', () => verHist(x.alvo, chat)), ...(papel === 'adm' ? [botao('Banir', () => banir(x.alvo, x.alvoNm)), botao('Apagar', () => apagar(x.k, 'esta denúncia'))] : []));
+    botao('Ver histórico', () => verHist(x.alvo, chat)), botao(papel === 'adm' ? 'Banir' : 'Pedir banimento', () => banir(x.alvo, x.alvoNm)), ...(papel === 'adm' ? [botao('Apagar', () => apagar(x.k, 'esta denúncia'))] : []));
   c.append(ac, chat); return c;
 }
 function itemJogo(x) {
@@ -224,9 +226,15 @@ function itemBan(x) {
   }));
   c.append(ac); return c;
 }
+function itemPedido(x) {
+  const c = caixa({ st: 'novo' }), chat = el('div'), ac = el('div', 'acoes');
+  c.append(el('div', 'cab', x.nome + ' (' + x.alvo + ')'), el('p', 'meta', data(x.t) + ' · pedido por ' + x.por + ' · tempo: ' + (tempo(DIAS, Number(x.dias)) || x.dias + ' dias').toLowerCase()), el('div', 'tx', x.motivo));
+  if (papel === 'adm') { const s = botao('Aprovar', () => abrePunir('ban', x.alvo, x.nome, x)); s.classList.add('ouro'); ac.append(s, botao('Recusar', async () => { const m = prompt('Por que recusar? (fica no registro)', 'Faltou prova'); if (m !== null) await acao('adm/ban/nega', { k: x.k, motivo: m }, 'Pedido recusado.'); })); }
+  ac.append(botao('Ver conversas', () => verChat(x.alvo, chat)), botao('Ver histórico', () => verHist(x.alvo, chat))); c.append(ac, chat); return c;
+}
 function itemLog(x) {
   const c = caixa({});
-  c.append(el('div', 'cab', data(x.t) + ' · ' + x.acao), el('p', 'meta', [x.nome, x.alvo, x.qtd ? 'presente: ' + num(x.qtd) + ' ' + (x.tipo || '') : x.acao === 'silenciou' ? 'tempo: ' + (tempo(HORAS, Number(x.horas)) || x.horas + ' h').toLowerCase() : x.acao === 'baniu' ? 'tempo: ' + (Number(x.dias) ? x.dias + ' dia(s)' : 'para sempre') : '', x.motivo ? 'motivo: ' + x.motivo : '', x.por ? 'por ' + x.por : ''].filter(Boolean).join(' · ')));
+  c.append(el('div', 'cab', data(x.t) + ' · ' + x.acao), el('p', 'meta', [x.nome, x.alvo, x.qtd ? 'presente: ' + num(x.qtd) + ' ' + (x.tipo || '') : x.acao === 'silenciou' ? 'tempo: ' + (tempo(HORAS, Number(x.horas)) || x.horas + ' h').toLowerCase() : x.acao === 'baniu' || x.acao === 'pediu banimento' ? 'tempo: ' + (Number(x.dias) ? x.dias + ' dia(s)' : 'para sempre') : '', x.motivo ? 'motivo: ' + x.motivo : '', x.por ? 'por ' + x.por : ''].filter(Boolean).join(' · ')));
   return c;
 }
 /* ===== histórico de partidas (também o escondido) ===== */
@@ -239,16 +247,23 @@ async function verHist(id, onde) {
   onde.append(tabela(['Dia', 'Resultado', 'Herói', 'Abates / mortes / ajudas', 'Duração', 'Com quem jogou'], r.part.map(p => [String(p.dia || '').split('-').reverse().join('/'), p.venceu === p.time ? 'Vitória' : 'Derrota', (HEROI[p.h] || p.h) + (p.mvp ? ' (MVP)' : ''), p.ab + ' / ' + p.mo + ' / ' + p.as, Math.floor(p.seg / 60) + ':' + String(p.seg % 60).padStart(2, '0'), (p.jog || []).filter(j => !j.bot).map(j => j.nm).join(', ') || 'só bots'])));
 }
 function formHist() {
+  aviso(av, '', '');
   const c = el('div', 'ficha'), l = el('label', '', 'ID do jogador (começa com L)'), i = el('input'), saida = el('div', 'item largo'); i.type = 'text'; i.maxLength = 12; i.placeholder = 'L4b9x2k'; l.append(i); saida.hidden = true;
   const vai = () => { const v = i.value.trim(); if (!ehId(v)) { aviso(av, 'erro', textoErro('id')); return; } aviso(av, '', ''); saida.hidden = false; return verHist(v, saida); };
   i.onkeydown = e => { if (e.key === 'Enter') vai(); }; c.append(l, botao('Ver histórico', vai)); lista.append(c, saida);
+}
+/* ===== minha entrada: códigos de reserva novos ===== */
+function minhaEntrada() {
+  aviso(av, '', '');
+  const c = el('div', 'ficha'); c.append(el('p', '', 'Perdeu os códigos de reserva ou já usou quase todos? Gere 8 novos. Os antigos param de funcionar.'), campoCodigo('Gerar códigos novos', async cod => { const r = await pedir('adm/fa/reserva', { cod }, true); if (r.ok) telaReserva(r.rec); return r; }));
+  c.append(el('p', 'dica-campo', papel === 'mod' ? 'Perdeu o celular e os códigos? Peça ao administrador para zerar o seu autenticador.' : 'Guarde os códigos fora do celular, por exemplo num papel.')); lista.append(c);
 }
 /* ===== moderadores (só o ADM) ===== */
 async function moderadores() {
   aviso(av, 'enviando', 'Carregando...'); const r = await pedir('adm/mod/lista', {}, true); if (aba !== 'mods') return; if (!r.ok) { aviso(av, 'erro', erroAdm(r.erro)); return; } aviso(av, '', '');
   const c = el('div', 'ficha'), l = el('label', '', 'ID do novo moderador (começa com L)'), i = el('input'); i.type = 'text'; i.maxLength = 12; i.placeholder = 'L4b9x2k'; l.append(i);
   const b = botao('Colocar como moderador', async () => { const v = i.value.trim(); if (!ehId(v)) { aviso(av, 'erro', textoErro('id')); return; } if (!confirm('Colocar ' + v + ' como moderador? Ele vai ver denúncias, conversas das salas e históricos escondidos.')) return; await acao('adm/mod/poe', { alvo: v }, 'Pronto! Mande o endereço deste painel para a pessoa. Ela entra com a mesma conta Google do jogo.'); }); b.classList.add('ouro');
-  c.append(el('p', 'dica-campo', 'O moderador vê denúncias do site, conversas das salas e históricos, e silencia por até 7 dias. Não bane, não envia presente e não apaga nada. O que ele faz fica no Registro.'), l, b); lista.append(c);
+  c.append(el('p', 'dica-campo', 'O moderador vê denúncias do site, conversas das salas e históricos, e silencia por até 7 dias. Para banir, ele manda um pedido e você aprova. Não envia presente e não apaga nada. O que ele faz fica no Registro.'), l, b); lista.append(c);
   if (!r.L.length) lista.append(el('p', 'vazio', 'Nenhum moderador ainda.'));
   for (const m of r.L) { const x = caixa({}), ac = el('div', 'acoes'), cab = el('div', 'cab'); cab.append(el('span', '', m.nm + ' (' + m.id + ')'), el('span', 'tag ' + (m.fa ? 'v' : 'm'), m.fa ? 'autenticador ligado' : 'ainda não entrou')); x.append(cab, el('p', 'meta', 'Desde ' + data(m.t)));
     if (m.fa) ac.append(botao('Perdeu o celular', async () => { if (confirm('Zerar o autenticador de ' + m.nm + '? Na próxima entrada ele configura de novo.')) await acao('adm/mod/zera', { alvo: m.id }, 'Autenticador zerado.'); })); ac.append(botao('Tirar da equipe', async () => { if (confirm('Tirar ' + m.nm + ' da moderação? O acesso acaba na hora.')) await acao('adm/mod/tira', { alvo: m.id }, 'Moderador removido.'); })); x.append(ac); lista.append(x); }
@@ -257,7 +272,7 @@ function formBanir() {
   const c = el('div', 'ficha');
   const lb = el('label', '', 'ID do jogador (começa com L)'), inp = el('input'); inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'L4b9x2k'; lb.append(inp);
   const vai = fn => () => { const v = inp.value.trim(); if (!v) { aviso(av, 'erro', textoErro('id')); return; } fn(v, ''); };
-  c.append(lb, botao('Silenciar chat', vai(silenciar)), ...(papel === 'adm' ? [botao('Banir', vai(banir))] : []));
+  c.append(lb, botao('Silenciar chat', vai(silenciar)), botao(papel === 'adm' ? 'Banir' : 'Pedir banimento', vai(banir)));
   lista.append(c);
 }
 
