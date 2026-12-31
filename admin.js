@@ -360,7 +360,7 @@ async function presentes() {
   const fs = el('fieldset'), es = el('div', 'escolhas'); fs.append(el('legend', '', 'O que vai mandar?'), es);
   chips(es, [['diamantes', 'Diamantes'], ['moedas', 'Moedas']], 'ptipo'); es.querySelector('input').checked = true;
   const [l2, qtd] = campo('Quantidade', 'input', { type: 'text', inputMode: 'numeric', maxLength: 7, placeholder: '50', autocomplete: 'off' });
-  const dica = el('p', 'ajuda'), tipo = () => es.querySelector('input:checked').value;
+  const dica = el('p', 'dica-campo'), tipo = () => es.querySelector('input:checked').value;
   const limite = () => { dica.textContent = 'De 1 até ' + num(LIMITE[tipo()]) + ' por presente.'; }; limite(); es.onchange = limite;
   const [l3, msg] = campo('Mensagem (o jogador vê)', 'input', { type: 'text', maxLength: 120, placeholder: 'Presente da equipe Smash & Stash!' });
   const pa = el('p', 'aviso'); pa.hidden = true; pa.setAttribute('role', 'status');
