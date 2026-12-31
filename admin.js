@@ -318,7 +318,7 @@ function blocoTesters(un, todosNovos) {
     let n = 0; for (const x of novos) { aviso(av, 'enviando', 'Marcando ' + (n + 1) + ' de ' + novos.length + '...'); const r = await pedir('adm/marca', { k: x.k, st: 'analisado' }, true); if (!r.ok) { await carregar(); aviso(av, 'erro', 'Marquei ' + n + ' de ' + novos.length + '. ' + erroAdm(r.erro)); return; } n++; }
     await carregar(); aviso(av, 'ok', 'Pronto! ' + n + (n === 1 ? ' pessoa marcada' : ' pessoas marcadas') + '.');
   }));
-  c.append(el('p', 'ajuda', 'O arquivo troca a lista inteira no Play Console. Por isso ele sempre leva todos: os novos, os já adicionados e os que você escrever abaixo.'), l, conta, ac);
+  c.append(el('p', 'dica-campo', 'O arquivo troca a lista inteira no Play Console. Por isso ele sempre leva todos: os novos, os já adicionados e os que você escrever abaixo.'), l, conta, ac);
   return c;
 }
 async function testers() {
