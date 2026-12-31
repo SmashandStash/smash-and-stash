@@ -10,8 +10,12 @@ let aba = 'den', papel = 'adm';
 /* sessão do autenticador: vale 12 horas e fica só nesta aba do navegador */
 const CH = 'sas-painel'; let s2 = ''; try { s2 = sessionStorage.getItem(CH) || ''; } catch (e) {}
 const guardaS2 = v => { s2 = v || ''; try { s2 ? sessionStorage.setItem(CH, s2) : sessionStorage.removeItem(CH); } catch (e) {} };
+/* convite de moderador: o código vem no link (admin.html?convite=...) e sai do endereço */
+const CC = 'sas-convite'; let conv = new URLSearchParams(location.search).get('convite') || ''; try { if (conv) sessionStorage.setItem(CC, conv); else conv = sessionStorage.getItem(CC) || ''; } catch (e) {}
+if (location.search.includes('convite=')) history.replaceState(null, '', location.pathname);
+if (conv) { document.querySelector('h1').textContent = 'Convite'; $('porta').querySelector('p').textContent = 'Você foi convidado para ser moderador do Smash & Stash. Entre com a conta Google do e-mail que recebeu o convite.'; }
 async function pedir(rota, corpo, login) {
-  const r = await pedirCru(rota, Object.assign({}, corpo, s2 ? { s2 } : {}), login);
+  const r = await pedirCru(rota, Object.assign({}, corpo, s2 ? { s2 } : {}, conv ? { c: conv } : {}), login);
   if (!r.ok && r.erro === 'fa' && !rota.startsWith('adm/fa/')) { guardaS2(''); telaCodigo(); }
   return r;
 }
@@ -20,7 +24,7 @@ const NOMES_ASS = { duvida: 'Dúvida', erro: 'Erro no jogo', conta: 'Minha conta
 
 /* erros com texto próprio para o painel */
 const ERROS_ADM = { voce: 'Essa é a sua conta. Você não pode punir a si mesmo.', motivo: 'Escreva o motivo, com pelo menos 3 letras.', horas: 'O servidor não aceitou esse tempo. Escolha outro.', dias: 'O servidor não aceitou esse tempo. Escolha outro.', falha: 'O servidor não conseguiu salvar. Tente de novo.', tipo: 'Escolha diamantes ou moedas.', qtd: 'O servidor não aceitou essa quantidade.', pedido: 'Não deu certo. Atualize a página e tente de novo.',
-  fa: 'Sua entrada venceu. Digite o código do autenticador de novo.', cod: 'Código errado ou já usado. Espere aparecer o próximo no aplicativo e tente de novo.', castigo: 'Muitos códigos errados. Espere 15 minutos e tente de novo.', dono: 'Esse ID ainda não entrou online com essa conta Google. Peça para a pessoa abrir o jogo online uma vez.', equipe: 'Essa pessoa é da equipe. Só o administrador pode silenciar.', doadm: 'Esse silenciamento foi feito pelo administrador. Só ele pode mudar.', limite: 'O limite é de 20 moderadores.', japediu: 'Já existe um pedido de banimento para esse jogador.', limitedia: 'Você chegou ao limite de 20 pedidos por dia.' };
+  fa: 'Sua entrada venceu. Digite o código do autenticador de novo.', cod: 'Código errado ou já usado. Espere aparecer o próximo no aplicativo e tente de novo.', castigo: 'Muitos códigos errados. Espere 15 minutos e tente de novo.', dono: 'Esse ID ainda não entrou online com essa conta Google. Peça para a pessoa abrir o jogo online uma vez.', equipe: 'Essa pessoa é da equipe. Só o administrador pode silenciar.', doadm: 'Esse silenciamento foi feito pelo administrador. Só ele pode mudar.', limite: 'O limite é de 20 moderadores.', japediu: 'Já existe um pedido de banimento para esse jogador.', limitedia: 'Você chegou ao limite de 20 pedidos por dia.', email: 'Confira o e-mail: parece que está incompleto.', jamod: 'Essa pessoa já é moderadora.', nome: 'Escreva o seu nome.', aceite: 'Marque as duas caixas para continuar.', semperfil: 'Esta conta Google ainda não tem perfil no jogo. Abra o jogo, entre com esta mesma conta, jogue online uma vez e volte aqui.', faltacad: 'A pessoa ainda não terminou o cadastro.' };
 const erroAdm = e => ERROS_ADM[e] || textoErro(e);
 
 /* cria elementos só com texto */
@@ -45,8 +49,9 @@ quandoMudarLogin(async u => {
   const r = await pedir('adm/eu', {}, true);
   /* servidor antigo, ainda sem autenticador: abre como antes */
   if (!r.ok && r.erro === 'rota') { papel = 'adm'; abre(); return; }
-  if (!r.ok) { $('porta').hidden = false; aviso($('avisoPorta'), 'erro', r.erro === 'proibido' ? 'Esta conta não tem acesso. Saindo...' : textoErro(r.erro)); if (r.erro === 'proibido') setTimeout(() => sair(), 2500); return; }
-  papel = r.papel;
+  if (!r.ok) { $('porta').hidden = false; aviso($('avisoPorta'), 'erro', r.erro === 'proibido' ? (conv ? 'Este convite é de outro e-mail, venceu ou foi cancelado. Entre com a conta Google que recebeu o convite.' : 'Esta conta não tem acesso. Saindo...') : textoErro(r.erro)); if (r.erro === 'proibido') setTimeout(() => sair(), conv ? 6000 : 2500); return; }
+  papel = r.papel; if (papel === 'cand') { telaConvite(r); return; }
+  conv = ''; try { sessionStorage.removeItem(CC); } catch (e) {}
   if (r.fa === 'ok') abre(); else if (r.fa === 'novo') telaLigar(); else telaCodigo();
 });
 async function abre() {
@@ -78,9 +83,22 @@ async function telaLigar() {
   const chave = el('p', 'fa-chave', r.s.match(/.{4}/g).join(' ')), link = el('a', 'fa-link', 'Está no celular? Toque aqui para abrir o autenticador'); link.href = url;
   mostraFa('Proteger o painel', ol, cv, el('p', 'dica-campo', 'Se não conseguir ler o quadrado, escolha Inserir chave e digite:'), chave, link, el('p', 'dica-campo', 'Não mande print desta tela para ninguém.'), campoCodigo('Ligar proteção', async cod => { const k = await pedir('adm/fa/liga', { cod }, true); if (k.ok) { guardaS2(k.s2); telaReserva(k.rec); } return k; }));
 }
+/* ===== cadastro de quem recebeu o convite ===== */
+function telaEspera() {
+  mostraFa('Cadastro enviado', el('p', '', 'Pronto! Agora o administrador precisa aprovar. Quando ele avisar, volte a esta página e entre com a mesma conta Google.'), el('p', 'dica-campo', 'Guarde o endereço: ' + location.origin + location.pathname), botao('Sair', () => { conv = ''; try { sessionStorage.removeItem(CC); } catch (e) {} sair(); }));
+}
+function telaConvite(r) {
+  if (r.st === 'espera') { telaEspera(); return; }
+  if (r.st === 'cadastro') { telaLigar(); return; }
+  const f = el('form', 'fa-form'), l = el('label', '', 'Seu nome'), i = el('input'), a = el('p', 'aviso'), b = el('button', 'botao ouro', 'Continuar'), marca = tx => { const m = el('label', 'fa-marca'), c = el('input'); c.type = 'checkbox'; m.append(c, document.createTextNode(tx)); return [m, c]; };
+  const [m1, c1] = marca('Tenho 18 anos ou mais.'), [m2, c2] = marca('Vou usar o painel só para cuidar do jogo e não vou contar, copiar nem mostrar para ninguém o que eu ler nele.');
+  f.noValidate = true; i.type = 'text'; i.maxLength = 60; i.autocomplete = 'name'; l.append(i); a.hidden = true; a.setAttribute('role', 'status'); b.type = 'submit'; f.append(l, m1, m2, a, b);
+  f.onsubmit = async e => { e.preventDefault(); if (i.value.trim().length < 3) { aviso(a, 'erro', erroAdm('nome')); return; } if (!c1.checked || !c2.checked) { aviso(a, 'erro', erroAdm('aceite')); return; } b.disabled = true; aviso(a, 'enviando', 'Enviando...'); const q = await pedir('adm/conv/cad', { nome: i.value.trim(), maior: true, aceito: true }, true); b.disabled = false; if (!q.ok) { aviso(a, 'erro', erroAdm(q.erro)); return; } telaLigar(); };
+  mostraFa('Cadastro de moderador', el('p', '', 'Conta: ' + r.email), el('p', 'dica-campo', 'São 2 passos: seus dados e o autenticador no celular. Depois, o administrador aprova. Seu nome, e-mail e ID do jogo ficam guardados enquanto você for da equipe.'), f);
+}
 function telaReserva(rec) {
   const tx = rec.map(c => c.slice(0, 5) + '-' + c.slice(5)).join('\n'), ac = el('div', 'acoes'), a = el('p', 'aviso'); a.hidden = true;
-  const bc = botao('Copiar códigos', async () => { try { await navigator.clipboard.writeText(tx); aviso(a, 'ok', 'Copiado. Guarde em um lugar seguro.'); } catch (e) { aviso(a, 'info', 'Selecione os códigos e copie.'); } }), be = botao('Já guardei, abrir o painel', () => abre()); be.classList.add('ouro'); ac.append(bc, be);
+  const bc = botao('Copiar códigos', async () => { try { await navigator.clipboard.writeText(tx); aviso(a, 'ok', 'Copiado. Guarde em um lugar seguro.'); } catch (e) { aviso(a, 'info', 'Selecione os códigos e copie.'); } }), be = botao(papel === 'cand' ? 'Já guardei, terminar' : 'Já guardei, abrir o painel', () => papel === 'cand' ? telaEspera() : abre()); be.classList.add('ouro'); ac.append(bc, be);
   mostraFa('Guarde os códigos de reserva', el('p', '', 'Eles servem para entrar se você perder o celular. Cada um funciona uma vez. Esta tela não aparece de novo.'), el('pre', 'fa-rec', tx), a, ac);
 }
 
@@ -258,15 +276,25 @@ function minhaEntrada() {
   const c = el('div', 'ficha'); c.append(el('p', '', 'Perdeu os códigos de reserva ou já usou quase todos? Gere 8 novos. Os antigos param de funcionar.'), campoCodigo('Gerar códigos novos', async cod => { const r = await pedir('adm/fa/reserva', { cod }, true); if (r.ok) telaReserva(r.rec); return r; }));
   c.append(el('p', 'dica-campo', papel === 'mod' ? 'Perdeu o celular e os códigos? Peça ao administrador para zerar o seu autenticador.' : 'Guarde os códigos fora do celular, por exemplo num papel.')); lista.append(c);
 }
-/* ===== moderadores (só o ADM) ===== */
+/* ===== moderadores (só o ADM): convite por e-mail, cadastro da pessoa e aprovação ===== */
+const linkConv = cod => location.origin + location.pathname + '?convite=' + cod;
+const textoConv = (email, cod) => 'Oi! Você foi convidado para ser moderador do Smash & Stash: Village Battle.\n\n1. Abra este link: ' + linkConv(cod) + '\n2. Entre com esta conta Google: ' + email + '\n3. Preencha seus dados e ligue o autenticador no celular.\n\nDepois disso, eu aprovo o seu acesso. O convite vale por 7 dias e só funciona com esse e-mail. Se você não esperava este convite, ignore.';
+function botoesConv(email, cod) {
+  const g = el('a', 'botao ouro', 'Enviar pelo Gmail'); g.target = '_blank'; g.rel = 'noopener'; g.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) + '&su=' + encodeURIComponent('Convite para moderador do Smash & Stash') + '&body=' + encodeURIComponent(textoConv(email, cod));
+  return [g, botao('Copiar convite', () => copiar(textoConv(email, cod), 'Convite copiado! Cole no WhatsApp ou onde quiser.'))];
+}
 async function moderadores() {
-  aviso(av, 'enviando', 'Carregando...'); const r = await pedir('adm/mod/lista', {}, true); if (aba !== 'mods') return; if (!r.ok) { aviso(av, 'erro', erroAdm(r.erro)); return; } aviso(av, '', '');
-  const c = el('div', 'ficha'), l = el('label', '', 'ID do novo moderador (começa com L)'), i = el('input'); i.type = 'text'; i.maxLength = 12; i.placeholder = 'L4b9x2k'; l.append(i);
-  const b = botao('Colocar como moderador', async () => { const v = i.value.trim(); if (!ehId(v)) { aviso(av, 'erro', textoErro('id')); return; } if (!confirm('Colocar ' + v + ' como moderador? Ele vai ver denúncias, conversas das salas e históricos escondidos.')) return; await acao('adm/mod/poe', { alvo: v }, 'Pronto! Mande o endereço deste painel para a pessoa. Ela entra com a mesma conta Google do jogo.'); }); b.classList.add('ouro');
-  c.append(el('p', 'dica-campo', 'O moderador vê denúncias do site, conversas das salas e históricos, e silencia por até 7 dias. Para banir, ele manda um pedido e você aprova. Não envia presente e não apaga nada. O que ele faz fica no Registro.'), l, b); lista.append(c);
-  if (!r.L.length) lista.append(el('p', 'vazio', 'Nenhum moderador ainda.'));
-  for (const m of r.L) { const x = caixa({}), ac = el('div', 'acoes'), cab = el('div', 'cab'); cab.append(el('span', '', m.nm + ' (' + m.id + ')'), el('span', 'tag ' + (m.fa ? 'v' : 'm'), m.fa ? 'autenticador ligado' : 'ainda não entrou')); x.append(cab, el('p', 'meta', 'Desde ' + data(m.t)));
-    if (m.fa) ac.append(botao('Perdeu o celular', async () => { if (confirm('Zerar o autenticador de ' + m.nm + '? Na próxima entrada ele configura de novo.')) await acao('adm/mod/zera', { alvo: m.id }, 'Autenticador zerado.'); })); ac.append(botao('Tirar da equipe', async () => { if (confirm('Tirar ' + m.nm + ' da moderação? O acesso acaba na hora.')) await acao('adm/mod/tira', { alvo: m.id }, 'Moderador removido.'); })); x.append(ac); lista.append(x); }
+  aviso(av, 'enviando', 'Carregando...'); const [r, v] = await Promise.all([pedir('adm/mod/lista', {}, true), pedir('adm/conv/lista', {}, true)]); if (aba !== 'mods') return; const ruim = !r.ok ? r : !v.ok ? v : null; if (ruim) { aviso(av, 'erro', ruim.erro === 'rota' ? 'O servidor novo ainda não foi publicado. O convite por e-mail funciona depois disso.' : erroAdm(ruim.erro)); return; } aviso(av, '', '');
+  const c = el('form', 'ficha'), l = el('label', '', 'E-mail do Google da pessoa'), i = el('input'), b = el('button', 'botao ouro', 'Criar convite'); c.noValidate = true; i.type = 'email'; i.maxLength = 120; i.placeholder = 'pessoa@gmail.com'; i.autocomplete = 'off'; l.append(i); b.type = 'submit';
+  c.append(el('p', 'dica-campo', 'A pessoa recebe o convite, faz o cadastro e liga o autenticador. Ela só entra no painel depois que você aprovar. Mandou para a pessoa errada? É só cancelar.'), l, b);
+  c.onsubmit = async e => { e.preventDefault(); const m = i.value.trim().toLowerCase(); if (!ehMail(m)) { aviso(av, 'erro', erroAdm('email')); return; } b.disabled = true; await acao('adm/conv/poe', { email: m }, 'Convite criado. Agora envie para a pessoa: ele está logo abaixo.'); b.disabled = false; }; lista.append(c);
+  const bloco = (tit, L, vazio, faz) => { lista.append(el('h2', '', tit)); if (!L.length) lista.append(el('p', 'vazio', vazio)); for (const x of L) lista.append(faz(x)); };
+  const esp = v.L.filter(x => x.st === 'espera'), env = v.L.filter(x => x.st !== 'espera');
+  bloco('Esperando sua aprovação', esp, 'Ninguém esperando.', x => { const k = caixa({ st: 'novo' }), ac = el('div', 'acoes'), ok = botao('Aprovar', async () => { if (confirm('Aprovar ' + x.nome + ' (' + x.email + ') como moderador? Vai ver denúncias, conversas das salas e históricos.')) await acao('adm/conv/ok', { email: x.email }, x.nome + ' agora é moderador. Avise a pessoa para entrar no painel.'); }); ok.classList.add('ouro');
+    ac.append(ok, botao('Recusar', async () => { if (confirm('Recusar ' + x.nome + '? O cadastro é apagado.')) await acao('adm/conv/nega', { email: x.email }, 'Cadastro recusado e apagado.'); })); k.append(el('div', 'cab', x.nome), el('p', 'meta', x.email + ' · no jogo: ' + x.nm + ' (' + x.id + ') · cadastro em ' + data(x.tc)), ac); return k; });
+  bloco('Convites enviados', env, 'Nenhum convite aberto.', x => { const k = caixa({}), ac = el('div', 'acoes'); if (x.cod) ac.append(...botoesConv(x.email, x.cod)); ac.append(botao('Cancelar convite', async () => { if (confirm('Cancelar o convite de ' + x.email + '? O link para de funcionar na hora.')) await acao('adm/conv/nega', { email: x.email }, 'Convite cancelado.'); })); k.append(el('div', 'cab', x.email), el('p', 'meta', (x.st === 'cadastro' ? 'Começou o cadastro, falta o autenticador' : 'Ainda não abriu o cadastro') + ' · vale até ' + data(x.exp)), ac); return k; });
+  bloco('Sua equipe', r.L, 'Nenhum moderador ainda.', m => { const x = caixa({}), ac = el('div', 'acoes'), cab = el('div', 'cab'); cab.append(el('span', '', (m.nome || m.nm) + ' (' + m.id + ')'), el('span', 'tag ' + (m.fa ? 'v' : 'm'), m.fa ? 'autenticador ligado' : 'sem autenticador')); x.append(cab, el('p', 'meta', (m.email ? m.email + ' · ' : '') + 'Desde ' + data(m.t)));
+    if (m.fa) ac.append(botao('Perdeu o celular', async () => { if (confirm('Zerar o autenticador de ' + (m.nome || m.nm) + '? Na próxima entrada ele configura de novo.')) await acao('adm/mod/zera', { alvo: m.id }, 'Autenticador zerado.'); })); ac.append(botao('Tirar da equipe', async () => { if (confirm('Tirar ' + (m.nome || m.nm) + ' da moderação? O acesso acaba na hora.')) await acao('adm/mod/tira', { alvo: m.id }, 'Moderador removido.'); })); x.append(ac); return x; });
 }
 function formBanir() {
   const c = el('div', 'ficha');
