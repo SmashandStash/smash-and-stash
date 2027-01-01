@@ -176,24 +176,28 @@ function rosto(ic, nm) {
   return c;
 }
 /* aceita a lista em JSON [{id,nm,ic,tx,t}] e também o texto antigo, uma fala por linha */
+function umaLinha(l) {
+  const m = l.match(/^\s*\[?(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s+)?(\d{1,2}:\d{2})?(?::\d{2})?\]?\s*(?:-\s*)?(.{1,40}?)\s*:\s+?(.*)$/); if (!m) return { tx: l };
+  const q = m[2].match(/\b(L[a-z0-9]{6})\b/i), nm = m[2].replace(/[([]?\bL[a-z0-9]{6}\b[)\]]?/i, '').replace(/[·|\s-]+$/, '').trim();
+  return { id: q ? q[1] : '', nm, h: m[1] || '', tx: m[3] };
+}
+/* texto JSON cortado no limite: salva as falas que chegaram inteiras */
+const inteiras = s => (String(s).match(/\{"id":(?:[^{}"]|"(?:[^"\\]|\\.)*")*\}/g) || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(x => x && x.tx);
 function falas(msgs, R) {
   let L = msgs; R = R || {};
   if (typeof L === 'string') {
-    try { const j = JSON.parse(L); L = Array.isArray(j) ? j : null; } catch (e) { L = null; }
-    if (!L) L = String(msgs).split('\n').filter(x => x.trim()).map(l => {
-      const m = l.match(/^\s*\[?(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s+)?(\d{1,2}:\d{2})?(?::\d{2})?\]?\s*(?:-\s*)?(.{1,40}?)\s*:\s+?(.*)$/); if (!m) return { tx: l };
-      const q = m[2].match(/\b(L[a-z0-9]{6})\b/i), nm = m[2].replace(/[([]?\bL[a-z0-9]{6}\b[)\]]?/i, '').replace(/[·|\s-]+$/, '').trim();
-      return { id: q ? q[1] : '', nm, h: m[1] || '', tx: m[3] };
-    });
+    try { const j = JSON.parse(L); L = Array.isArray(j) ? j : null; } catch (e) { L = inteiras(msgs); if (!L.length) L = null; }
+    if (!L) L = String(msgs).split('\n').filter(x => x.trim());
   }
-  return L.filter(x => x && (x.tx || x.msg || x.m)).map(x => { const r = R[x.id] || {}; return { id: x.id || '', nm: x.nm || x.n || r.nm || 'Jogador', ic: x.ic || x.fc || r.ic || '', h: x.h || hora(x.t), tx: x.tx || x.msg || x.m }; });
+  L = L.map(x => typeof x === 'string' ? umaLinha(x) : x).filter(x => x && (x.tx || x.msg || x.m)); if (L.every(x => +x.t)) L = [...L].sort((a, b) => a.t - b.t);
+  return L.map(x => { const r = R[x.id] || {}; return { id: x.id || '', nm: x.nm || x.n || r.nm || 'Jogador', ic: x.ic || x.fc || r.ic || '', h: x.h || hora(x.t), so: x.to === 'time', tx: x.tx || x.msg || x.m }; });
 }
 function conversa(msgs, R, alvo) {
   const c = el('div', 'conversa'); let ult = null;
   for (const f of falas(msgs, R)) {
     const l = el('div', 'fala' + (alvo && f.id === alvo ? ' alvo' : '')), b = el('div', 'balao'), junto = ult && ult === (f.id || f.nm);
     if (!junto) b.append(el('b', '', f.nm)); if (junto) l.classList.add('junto');
-    b.append(el('span', '', f.tx)); if (f.h) b.append(el('time', '', f.h));
+    b.append(el('span', '', f.tx)); if (f.h || f.so) b.append(el('time', '', [f.so ? 'só time' : '', f.h].filter(Boolean).join(' · ')));
     l.append(rosto(f.ic, f.nm), b); c.append(l); ult = f.id || f.nm;
   }
   if (!c.children.length) c.append(el('p', 'meta', 'Nenhuma mensagem.'));
@@ -241,13 +245,17 @@ function itemDen(x) {
 }
 function itemJogo(x) {
   const c = caixa({ st: 'novo' });
-  let d = {}; try { d = JSON.parse(x.dados || '{}'); } catch (e) {}
+  let d = {}; try { d = JSON.parse(x.dados || '{}'); } catch (e) {
+    const s = String(x.dados), c1 = k => { const m = s.match(new RegExp('"' + k + '":("(?:[^"\\\\]|\\\\.)*")')); try { return m ? JSON.parse(m[1]) : ''; } catch (q) { return ''; } };
+    d = { deNm: c1('deNm'), texto: c1('texto'), alvoId: c1('alvoId'), msgs: inteiras(s), cortada: 1 };
+  }
   const idj = (d && (d.id || d.alvoId)) || x.alvo;
   c.append(el('div', 'cab', 'Denunciado: ' + (x.alvoNm || '-')), el('p', 'meta', data(x.t) + ' · enviada de dentro do jogo'));
   c.append(el('p', '', 'Motivos: ' + x.motivos));
   const fl = d && typeof d === 'object' && ['msgs', 'chat', 'conversa', 'L'].map(k => d[k]).find(v => v && v.length), tx = d && (d.texto || d.tx || d.msg);
-  if (typeof tx === 'string' && tx) c.append(conversa([{ nm: d.deNm || 'Quem denunciou', tx, t: x.t }]));
+  if (typeof tx === 'string' && tx) c.append(conversa([{ nm: d.deNm || d.meuNome || 'Quem denunciou', tx, t: x.t }]));
   if (fl) c.append(conversa(fl, {}, String(idj)));
+  if (d && d.cortada) c.append(el('p', 'meta', 'A denúncia era longa e chegou cortada. Veja também em Ver conversas.'));
   for (const k of ['foto', 'print']) if (d && /^data:image\/(png|jpe?g|webp);base64,/.test(d[k] || '')) { const i = el('img', 'prova'); i.src = d[k]; i.alt = k === 'foto' ? 'Foto do perfil' : 'Print da tela'; c.append(i); }
   if (x.dados) { const q = el('details'); q.append(el('summary', '', 'Detalhes técnicos'), el('div', 'tx', x.dados)); c.append(q); }
   const chat = el('div'), ac = el('div', 'acoes');
