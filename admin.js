@@ -106,6 +106,7 @@ async function carregar() {
   lista.replaceChildren();
   if (aba === 'banir') { formBanir(); return; }
   if (aba === 'hist') { formHist(); return; }
+  if (aba === 'conv') { await conversas(); return; }
   if (aba === 'mods') { await moderadores(); return; }
   if (aba === 'fa') { minhaEntrada(); return; }
   if (aba === 'presente') { await presentes(); return; }
@@ -166,13 +167,54 @@ async function apagar(k, oque) {
   if (!confirm('Apagar ' + oque + ' de vez? Não dá para desfazer.')) return;
   await acao('adm/apaga', { k, motivo: mot }, 'Apagado.');
 }
+/* ===== conversas: rosto, nome, hora e mensagem. O ID não aparece; fica no botão Copiar ID ===== */
+const ROSTOS = ['aldeao', 'arqueira', 'bento', 'faisca', 'luma', 'maga', 'rolando', 'sombra', 'urso'];
+const hora = t => t ? new Date(+t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+function rosto(ic, nm) {
+  const h = String(ic || '').replace(/^h:/, '').split(':')[0], c = el('span', 'rosto-c');
+  if (ROSTOS.includes(h)) { const i = el('img'); i.src = 'r-' + h + '.webp'; i.alt = ''; i.loading = 'lazy'; c.append(i); } else c.textContent = ([...String(nm || '?').trim()][0] || '?').toUpperCase();
+  return c;
+}
+/* aceita a lista em JSON [{id,nm,ic,tx,t}] e também o texto antigo, uma fala por linha */
+function falas(msgs, R) {
+  let L = msgs; R = R || {};
+  if (typeof L === 'string') {
+    try { const j = JSON.parse(L); L = Array.isArray(j) ? j : null; } catch (e) { L = null; }
+    if (!L) L = String(msgs).split('\n').filter(x => x.trim()).map(l => {
+      const m = l.match(/^\s*\[?(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s+)?(\d{1,2}:\d{2})?(?::\d{2})?\]?\s*(?:-\s*)?(.{1,40}?)\s*:\s+?(.*)$/); if (!m) return { tx: l };
+      const q = m[2].match(/\b(L[a-z0-9]{6})\b/i), nm = m[2].replace(/[([]?\bL[a-z0-9]{6}\b[)\]]?/i, '').replace(/[·|\s-]+$/, '').trim();
+      return { id: q ? q[1] : '', nm, h: m[1] || '', tx: m[3] };
+    });
+  }
+  return L.filter(x => x && (x.tx || x.msg || x.m)).map(x => { const r = R[x.id] || {}; return { id: x.id || '', nm: x.nm || x.n || r.nm || 'Jogador', ic: x.ic || x.fc || r.ic || '', h: x.h || hora(x.t), tx: x.tx || x.msg || x.m }; });
+}
+function conversa(msgs, R, alvo) {
+  const c = el('div', 'conversa'); let ult = null;
+  for (const f of falas(msgs, R)) {
+    const l = el('div', 'fala' + (alvo && f.id === alvo ? ' alvo' : '')), b = el('div', 'balao'), junto = ult && ult === (f.id || f.nm);
+    if (!junto) b.append(el('b', '', f.nm)); if (junto) l.classList.add('junto');
+    b.append(el('span', '', f.tx)); if (f.h) b.append(el('time', '', f.h));
+    l.append(rosto(f.ic, f.nm), b); c.append(l); ult = f.id || f.nm;
+  }
+  if (!c.children.length) c.append(el('p', 'meta', 'Nenhuma mensagem.'));
+  return c;
+}
+function copiaId(id) { const b = botao('Copiar ID', async () => { try { await navigator.clipboard.writeText(id); b.textContent = 'ID copiado'; } catch (e) { b.textContent = id; } setTimeout(() => { b.textContent = 'Copiar ID'; }, 2500); }); return b; }
+const nomesDe = (v, R) => (v.ids || []).map(i => R && R[i] && R[i].nm).filter(Boolean).slice(0, 4).join(', ');
 async function verChat(id, caixa) {
-  caixa.replaceChildren(el('p', 'meta', 'Procurando conversas de ' + id + '...'));
+  caixa.replaceChildren(el('p', 'meta', 'Procurando conversas...'));
   const r = await pedir('adm/chat', { id }, true);
   caixa.replaceChildren();
   if (!r.ok) { caixa.append(el('p', 'meta', textoErro(r.erro))); return; }
-  if (!r.L.length) { caixa.append(el('p', 'meta', 'Nenhuma conversa guardada desse ID (as conversas ficam 30 dias).')); return; }
-  for (const c of r.L) { caixa.append(el('p', 'meta', data(c.t) + ' · sala ' + (c.sala || '-'))); caixa.append(el('div', 'tx', c.msgs)); }
+  if (!r.L.length) { caixa.append(el('p', 'meta', 'Nenhuma conversa guardada desse jogador (elas ficam 30 dias).')); return; }
+  for (const c of r.L) caixa.append(el('p', 'meta dia', data(c.t)), conversa(c.msgs, r.R, id));
+}
+async function conversas() {
+  aviso(av, 'enviando', 'Carregando...'); const r = await pedir('adm/chat', { tudo: 1 }, true); if (aba !== 'conv') return;
+  if (!r.ok) { aviso(av, 'erro', erroAdm(r.erro)); return; } aviso(av, '', ''); lista.replaceChildren();
+  const g = el('article', 'item largo'); g.append(el('div', 'cab', 'Chat global'), el('p', 'meta', 'As últimas 40 mensagens'), conversa(r.G || [], {})); lista.append(g);
+  if (!r.L.length) lista.append(el('p', 'vazio', 'Nenhuma conversa de sala guardada nos últimos 30 dias.'));
+  for (const v of r.L) { const c = el('article', 'item'), d = el('details'), s = el('summary', '', data(v.t) + (nomesDe(v, r.R) ? ' · ' + nomesDe(v, r.R) : '')); d.append(s, conversa(v.msgs, r.R)); c.append(el('div', 'cab', 'Sala ou partida'), d); lista.append(c); }
 }
 
 /* ===== desenho das listas ===== */
@@ -186,26 +228,30 @@ function desenha(L) {
 function caixa(x) { const c = el('article', 'item' + (x.st === 'novo' ? ' novo' : '')); return c; }
 function itemDen(x) {
   const c = caixa(x), cab = el('div', 'cab');
-  cab.append(el('span', '', 'Denunciado: ' + x.alvoNm + ' (' + x.alvo + ')'), el('span', 'tag ' + (x.st === 'novo' ? 'n' : 'v'), x.st === 'novo' ? 'nova' : 'analisada'));
-  c.append(cab, el('p', 'meta', data(x.t) + (papel === 'adm' ? ' · por ' + (x.deNm || '-') + (x.deId ? ' (' + x.deId + ')' : '') : '')));
-  c.append(el('p', '', 'Motivos: ' + (x.motivos || []).map(m => NOMES_MOT[m] || m).join(', ')), el('div', 'tx', x.texto));
+  cab.append(el('span', '', 'Denunciado: ' + x.alvoNm), el('span', 'tag ' + (x.st === 'novo' ? 'n' : 'v'), x.st === 'novo' ? 'nova' : 'analisada'));
+  c.append(cab, el('p', 'meta', data(x.t) + ''));
+  c.append(el('p', '', 'Motivos: ' + (x.motivos || []).map(m => NOMES_MOT[m] || m).join(', ')), conversa([{ nm: papel === 'adm' ? x.deNm || 'Quem denunciou' : 'Quem denunciou', tx: x.texto, t: x.t }]));
   const chat = el('div'), ac = el('div', 'acoes');
   ac.append(
     botao(x.st === 'novo' ? 'Marcar analisada' : 'Voltar para nova', () => acao('adm/marca', { k: x.k, st: x.st === 'novo' ? 'analisado' : 'novo' }, 'Pronto.')),
     botao('Ver conversas', () => verChat(x.alvo, chat)),
     botao('Silenciar chat', () => silenciar(x.alvo, x.alvoNm)),
-    botao('Ver histórico', () => verHist(x.alvo, chat)), botao(papel === 'adm' ? 'Banir' : 'Pedir banimento', () => banir(x.alvo, x.alvoNm)), ...(papel === 'adm' ? [botao('Apagar', () => apagar(x.k, 'esta denúncia'))] : []));
+    botao('Ver histórico', () => verHist(x.alvo, chat)), copiaId(x.alvo), botao(papel === 'adm' ? 'Banir' : 'Pedir banimento', () => banir(x.alvo, x.alvoNm)), ...(papel === 'adm' ? [botao('Apagar', () => apagar(x.k, 'esta denúncia'))] : []));
   c.append(ac, chat); return c;
 }
 function itemJogo(x) {
   const c = caixa({ st: 'novo' });
   let d = {}; try { d = JSON.parse(x.dados || '{}'); } catch (e) {}
   const idj = (d && (d.id || d.alvoId)) || x.alvo;
-  c.append(el('div', 'cab', 'Denunciado: ' + (x.alvoNm || '-') + ' (' + x.alvo + ')'), el('p', 'meta', data(x.t) + ' · enviada de dentro do jogo'));
+  c.append(el('div', 'cab', 'Denunciado: ' + (x.alvoNm || '-')), el('p', 'meta', data(x.t) + ' · enviada de dentro do jogo'));
   c.append(el('p', '', 'Motivos: ' + x.motivos));
-  if (x.dados) c.append(el('div', 'tx', x.dados));
+  const fl = d && typeof d === 'object' && ['msgs', 'chat', 'conversa', 'L'].map(k => d[k]).find(v => v && v.length), tx = d && (d.texto || d.tx || d.msg);
+  if (typeof tx === 'string' && tx) c.append(conversa([{ nm: d.deNm || 'Quem denunciou', tx, t: x.t }]));
+  if (fl) c.append(conversa(fl, {}, String(idj)));
+  for (const k of ['foto', 'print']) if (d && /^data:image\/(png|jpe?g|webp);base64,/.test(d[k] || '')) { const i = el('img', 'prova'); i.src = d[k]; i.alt = k === 'foto' ? 'Foto do perfil' : 'Print da tela'; c.append(i); }
+  if (x.dados) { const q = el('details'); q.append(el('summary', '', 'Detalhes técnicos'), el('div', 'tx', x.dados)); c.append(q); }
   const chat = el('div'), ac = el('div', 'acoes');
-  ac.append(botao('Ver conversas', () => verChat(String(idj), chat)), botao('Silenciar chat', () => silenciar(x.alvo, x.alvoNm)), botao('Banir', () => banir(x.alvo, x.alvoNm)), botao('Apagar', () => apagar(x.k, 'esta denúncia do jogo')));
+  ac.append(botao('Ver conversas', () => verChat(String(idj), chat)), botao('Silenciar chat', () => silenciar(x.alvo, x.alvoNm)), copiaId(x.alvo), botao('Banir', () => banir(x.alvo, x.alvoNm)), botao('Apagar', () => apagar(x.k, 'esta denúncia do jogo')));
   c.append(ac, chat); return c;
 }
 function itemSac(x) {
